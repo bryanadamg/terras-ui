@@ -26,6 +26,7 @@
     "./styles": { "types": "./src/components/styles.d.ts", "default": "./src/components/styles.js" },
     "./components/AccessDenied": { "types": "./src/components/AccessDenied.d.ts", "default": "./src/components/AccessDenied.js" },
     "./components/ActionButton": { "types": "./src/components/ActionButton.d.ts", "default": "./src/components/ActionButton.js" },
+    "./components/AppFrame": { "types": "./src/components/AppFrame.d.ts", "default": "./src/components/AppFrame.js" },
     "./components/AppHeader": { "types": "./src/components/AppHeader.d.ts", "default": "./src/components/AppHeader.js" },
     "./components/AppLoadBar": { "types": "./src/components/AppLoadBar.d.ts", "default": "./src/components/AppLoadBar.js" },
     "./components/BootSplash": { "types": "./src/components/BootSplash.d.ts", "default": "./src/components/BootSplash.js" },

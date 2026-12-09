@@ -14,6 +14,7 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 
 | Import | What it is |
 | --- | --- |
+| `components/AppFrame` | erp's inset desktop shell — the `Sidebar` (its props as `sidebar`) and the page as two cards on a darker desk, the rail card sized from the Sidebar's drawn width and grown toward an approaching cursor. Children fill the page card |
 | `components/AppHeader` | Full-bleed blue top band — page name + global actions |
 | `components/Sidebar` | Nav rail: brand block, flat items and/or gradient sections, footer — collapses to an icon rail. `IdentityCard` is the account card for its `footer` |
 | `components/Window` | The view frame — under classic a card like `Modal` (one 1px edge, soft lift) around Porcelain list chrome (flat warm toolbar, body and status bar); the 2px bevel elsewhere — + `.TitleBar` / `.Toolbar` / `.Separator` / `.Count` / `.Body` / `.StatusBar` |
@@ -570,6 +571,28 @@ state to give opening and closing different feels — key it off the `<aside>`'s
 not off state fed by `onExpandedChange`, which lands a render later.
 
 Touch screens have no hover: start such a device pinned (`matchMedia('(hover: none)')`).
+
+`AppFrame` is the shell all three apps put this rail in — erp's inset shell: the
+sidebar and the page are two cards on a darker desk, `--terras-shell-gap` (8px)
+around and between them. It renders the `Sidebar` from its `sidebar` prop and
+wires it to its card: the card follows the drawn width (`onExpandedChange`),
+grows up to 20px toward an approaching cursor over the gap (`onApproach`, the
+page card never moves), and moves on `--terras-shell-motion-open` /
+`-close`, which it also hands the Sidebar's glide. Your own `onExpandedChange` /
+`onApproach` still fire. Children fill the page card, a flex column:
+
+```jsx
+if (isMobile) return <MobileShell … />
+
+<AppFrame sidebar={{ expandOnHover: canHover, collapsed: !pinned, onToggleCollapsed, pinIcon, sections, footer }}>
+  <AppHeader title={title} right={…} />
+  <main style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 'var(--terras-content-pad)' }}><Outlet /></main>
+</AppFrame>
+```
+
+The desk fills `--terras-app-vh` (so it follows the interface scale). Colours
+and curves are the `--terras-shell-*` tokens; erp, whose shell is laid out by
+its own globals.css, reads the same tokens there.
 
 Hover hooks exist on both rows and section bands (`onMouseEnter` / `onMouseLeave`
 on an item or a section spec) for app-level work such as a debounced route
