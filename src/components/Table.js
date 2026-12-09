@@ -240,12 +240,16 @@ function useColumnWidths(defaults) {
     // cell's own box, so neighbouring rects can't overlap and overshoot the
     // table. Returned in LAYOUT px: a rect comes back in screen px, a <col>
     // width is a CSS length the root zoom multiplies again. See ../scale.js.
+    // A display:none cell (a column the user hid) has no box: it measures 0 and
+    // leaves the running edge where it was, so its neighbours keep their widths.
     const measure = function (cells) {
-        let prev = cells[0].getBoundingClientRect().left;
+        let prev = null;
         return cells.map(function (c) {
-            const right = c.getBoundingClientRect().right;
-            const w = scale.toLayoutPx(right - prev);
-            prev = right;
+            if (!c.getClientRects().length) return 0;
+            const r = c.getBoundingClientRect();
+            if (prev === null) prev = r.left;
+            const w = scale.toLayoutPx(r.right - prev);
+            prev = r.right;
             return w;
         });
     };
@@ -257,7 +261,8 @@ function useColumnWidths(defaults) {
         const head = ref.current.tHead.getBoundingClientRect();
         if (clientY < head.top || clientY > head.bottom) return -1;
         return cells.findIndex(function (c) {
-            return Math.abs(clientX - c.getBoundingClientRect().right) <= COLW_GRAB;
+            return c.getClientRects().length > 0
+                && Math.abs(clientX - c.getBoundingClientRect().right) <= COLW_GRAB;
         });
     };
 
@@ -345,11 +350,13 @@ function useColumnWidths(defaults) {
  */
 function ResizableTable(props) {
     const colw = useColumnWidths(props.defaults);
-    const attrs = colw.table(props.style);
-    attrs.className = props.className;
+    const rest = Object.assign({}, props);
+    delete rest.defaults;
+    delete rest.style;
+    delete rest.children;
     return React.createElement(
         'table',
-        attrs,
+        Object.assign(rest, colw.table(props.style)),
         React.createElement('colgroup', null, colw.cols()),
         props.children,
     );
