@@ -530,6 +530,11 @@
   .terras-chev { transition: none; }
 }
 
+/* List row of a list/detail panel (MasterDetailItem, erp globals.css
+   `.settings-list-row`). Only unselected rows carry the class, so the hover
+   tint never covers the selection blue. */
+.terras-master-row:hover { background: var(--terras-master-row-hover, #eef3fb); }
+
 /* ── Scrollbars ──────────────────────────────────────────────────────────────
    The classic XP bar, so a scrolling window body doesn't punch a bright
    modern scrollbar through the chrome.

@@ -103,6 +103,50 @@
   --terras-code-pop-bg: #ffffe1;
   --terras-code-pop-border: #000000;
 
+  /* List/detail panel (MasterDetail, erp settings/settingsParts.tsx) — the same
+     in every theme, as in erp: a warm list strip down the left edge, rows
+     selected in the solid selection blue, an uppercase caption over each
+     detail section. */
+  --terras-master-list-bg: #f4f2ea;
+  --terras-master-list-edge: #d6d3c6;
+  --terras-master-row-line: #ebe8dd;
+  --terras-master-row-hover: #eef3fb;
+  --terras-master-row-selected-bg: #316ac5;
+  --terras-master-group-text: #6b6558;
+  --terras-detail-caption: #33475b;
+
+  /* Permission chips and section tables (components/Permissions, erp
+     shared/permissionChips.tsx + settings/PermissionsPicker.tsx) — the same in
+     every theme. A granted chip is tinted by what the action does; an ungranted
+     one is flat grey; a direct (not via role) grant is outlined navy. */
+  --terras-perm-create-bg: #e2f3e2;  --terras-perm-create-border: #7bb07b;  --terras-perm-create-text: #1a5e2a;
+  --terras-perm-edit-bg: #dde8f5;    --terras-perm-edit-border: #7f9db9;    --terras-perm-edit-text: #1a3d7a;
+  --terras-perm-delete-bg: #f7e2e2;  --terras-perm-delete-border: #c08a8a;  --terras-perm-delete-text: #8e0000;
+  --terras-perm-print-bg: #fff3d6;   --terras-perm-print-border: #c8a04a;   --terras-perm-print-text: #7a5000;
+  --terras-perm-view-bg: #eeece6;    --terras-perm-view-border: #bab5a8;    --terras-perm-view-text: #5c5749;
+  --terras-perm-off-bg: #f6f5f1;
+  --terras-perm-off-border: #d5d1c6;
+  --terras-perm-off-text: #8d8779;
+  --terras-perm-direct: #00006e;
+  --terras-perm-section-border: #c0bdb5;
+  --terras-perm-section-head-bg: #eef1f5;
+  --terras-perm-section-head-idle-bg: #f4f3ef;
+  --terras-perm-section-head-line: #b8c2cc;
+  --terras-perm-section-title: var(--terras-detail-caption);
+  --terras-perm-label-line: #e6e3db;
+  --terras-perm-hint: #9a948a;
+  --terras-perm-count-text: #1a3d7a;
+  --terras-perm-count-border: #a9bdd6;
+  --terras-perm-count-idle-text: #8b8578;
+  --terras-perm-count-idle-border: var(--terras-perm-off-border);
+  --terras-perm-picker-bg: #f7f6f2;
+  --terras-perm-picker-border: #b0a898;
+  --terras-perm-link: #00006e;
+  --terras-perm-link-disabled: #a9a396;
+  --terras-perm-sep: #c3bfb3;
+  --terras-perm-caret: #5a6472;
+  --terras-perm-empty-text: #888888;
+
   /* Progress-bar fills, one pair per status family (erp xpTheme.tsx
      PROGRESS_FILL_DK / _LT). The light half is ONLY the second stripe of the
      hatched fill — a bar is never painted in it alone, which is why these are
