@@ -492,7 +492,7 @@ const [collapsed, setCollapsed] = useState(false)
       collapsed={collapsed}
       name={user.name}
       role={user.role}
-      avatar={<PixelAvatar seed={user.email} size={26} />}
+      avatar={<PixelAvatar seed={user.email} size={24} />}
       icon={<Settings size={12} />}
       active={onSettings}
       onClick={() => navigate('/settings')}
@@ -501,11 +501,14 @@ const [collapsed, setCollapsed] = useState(false)
 />
 ```
 
-`IdentityCard` (from the same entry) is the account card all three apps draw
-there: a spine, the avatar in a white photo well, name over a caps role tag, a
-trailing icon that dims at rest. On the rail only the face stays, gliding on the
-same `--terras-sidebar-motion` as the rows; `title` then defaults to the name.
-Avatar and icon are slots. Its colours are the `--terras-sidebar-card-*` tokens.
+`IdentityCard` (from the same entry) is erp's ID card, the account card all
+three apps draw there: a light top-lit face, a coloured spine, the avatar (24px)
+in a white photo well, name over a caps role tag, and a trailing icon that
+darkens on hover. Hover lifts it like a button and rakes the sign-in badge's
+glimmer across it — it is the same object as `LoginScreen.IdCard`. On the rail
+only the face stays, gliding on the same `--terras-sidebar-motion` as the rows;
+`title` then defaults to the name. Avatar and icon are slots. Its colours are
+the `--terras-sidebar-card-*` tokens.
 
 At rail width labels drop to a native `title` tooltip, a `sub` row keeps its
 `--terras-sidebar-sub-bg` tint in place of its indent, and a section band shrinks to

@@ -62,25 +62,29 @@ export interface SidebarProps {
 }
 
 export interface IdentityCardProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'role' | 'name'> {
-  /** The signed-in user's display name. */
+  /** The signed-in user's display name. A node, so an app can wrap it (erp's
+   *  `<span data-testid="username-display">`). */
   name: ReactNode;
   /** Role tag under the name, set in caps. Omit to draw none. */
   role?: ReactNode;
-  /** The face, ~26px — a slot (erp/crm/sku pass their PixelAvatar). Sits in a
-   *  white photo well. */
+  /** The face, 24px — a slot (erp/crm/sku pass their PixelAvatar). Sits in a
+   *  30px white photo well. */
   avatar?: ReactNode;
-  /** Trailing glyph (a gear, when the card opens Settings) — a slot; dims at
-   *  rest, full on hover/active, hidden on the rail. */
+  /** Trailing glyph (a gear, when the card opens Settings) — a slot, drawn at
+   *  11px in currentColor: the card edge at rest, dark blue on hover/active,
+   *  hidden on the rail. */
   icon?: ReactNode;
   /** Pass the `footer` slot's `collapsed`: on the rail only the face shows.
-   *  `title` then defaults to `name` when it is a string. */
+   *  `title` then defaults to `name` when it is a string; open, the card sets
+   *  `data-no-tip` so GlobalTooltip doesn't echo the name it already shows. */
   collapsed?: boolean;
   /** Its page (Settings) is current — lit, `aria-current="page"`. */
   active?: boolean;
 }
 
-/** The account card for Sidebar's `footer` slot: spine, avatar well, name over
- *  a role tag, trailing icon. Other props go to the <button>. */
+/** The account card for Sidebar's `footer` slot — erp's ID card: top-lit face,
+ *  spine, avatar well, name over a role tag, trailing icon, the sign-in badge's
+ *  hover glimmer. Other props go to the <button>. */
 declare function IdentityCard(props: IdentityCardProps): ReactElement;
 
 declare function Sidebar(props: SidebarProps): ReactElement;
