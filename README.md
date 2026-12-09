@@ -18,7 +18,7 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 | `components/Sidebar` | Nav rail: brand block, flat items and/or gradient sections, footer — collapses to an icon rail. `IdentityCard` is the account card for its `footer` |
 | `components/Window` | The view frame — under classic a card like `Modal` (one 1px edge, soft lift) around Porcelain list chrome (flat warm toolbar, body and status bar); the 2px bevel elsewhere — + `.TitleBar` / `.Toolbar` / `.Separator` / `.Count` / `.Body` / `.StatusBar` |
 | `components/Modal` | The page's chrome one layer up — under classic, `Window`'s flat accent title bar framed like the page card (one 1px edge, soft shadow) on the Sapphire Frost near-white: backdrop, title bar with close box, footer actions. `modeless` drops the backdrop and makes the panel draggable |
-| `components/ConfirmModal` | Confirm/cancel dialog — a `Modal` + `Button` composition, `tone` picks the confirm button (`warning` maps to the plain face) |
+| `components/ConfirmModal` | Confirm/cancel dialog — a `Modal` + `Button` composition, `tone` picks the confirm button (`warning` maps to the plain face). `ConfirmProvider` + `useConfirm` make it awaitable in place of `window.confirm`, asking twice before a delete |
 | `components/FormSection` | Field group under a solid header bar — the accent under classic, matching the sidebar's section bands |
 | `components/Table` | Ruled classic table (`.EmptyRow` for the empty state — with an optional `icon` slot, `stickyCols` to freeze leading columns, `dense` / `striped` for erp's list-view density and zebra rows, `resizable` + `useColumnWidths` / `ResizableTable` for draggable column borders, `.SortableTh` + `useSortable` / `useServerSort` for sortable headers, `useRowSelection` + `.SelectAllCell` / `.RowCheckboxCell` for bulk-select, `.ExpanderCell` + `.ExpandedRowPanel` + `rowStateBg` for rows that open a detail panel) |
 | `components/ColumnsButton` | Excel-style hide/show columns for a `<table data-cols="id">` — a toolbar dropdown of checkboxes plus a right-click Hide / Show on the header row, a bar marking where columns are hidden. Controlled (`hidden` + `onHiddenChange`); saving the choice stays in the app |
@@ -574,6 +574,22 @@ Touch screens have no hover: start such a device pinned (`matchMedia('(hover: no
 Hover hooks exist on both rows and section bands (`onMouseEnter` / `onMouseLeave`
 on an item or a section spec) for app-level work such as a debounced route
 prefetch. They fire alongside the Sidebar's own hover paint, never instead of it.
+
+`ConfirmProvider` + `useConfirm` are erp's way of asking first, in the app's
+own chrome rather than the browser's `window.confirm` (its own font, captioned
+with the origin, blocking the page). Mount the provider once; anywhere below:
+
+```jsx
+const { confirm } = useConfirm()
+if (!(await confirm({ title: `Delete ${code}`, message: 'This cannot be undone.', confirmText: 'Delete' }))) return
+```
+
+A title starting "Delete" asks a second time, and that second button stays
+disabled for 800ms — it sits where the first one was, so a double-click can't
+answer both. Pass `twice` when the title is translated. The dialog renders
+where the provider sits: if that's outside the theme class, give the provider
+`className="ui-style-classic"`. `labels` words it in the app's language, `icons`
+puts a glyph per tone in the title bar.
 
 **Both stylesheets are required.** `terras-ui/css` is the custom properties; `terras-ui/chrome` carries the rules an inline style object cannot express (`:hover` / `:focus` / `::placeholder`, scrollbars, and the table `th`/`td` descendant selectors). Without the second one, buttons lose their press motion and tables render unruled. A third, `terras-ui/scale.css`, is optional — see **Interface scale** below.
 
