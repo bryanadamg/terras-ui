@@ -92,8 +92,12 @@ window size or UI scale comes back the wrong width for its pane. Borders are
 taken from the last header row, so a band row over grouped columns is fine; a
 header with `rowSpan` cells isn't resizable. A grid that paints its own cells
 instead of `.terras-table` uses `ResizableTable` (a plain `<table>`, `defaults`
-for widths it used to hand-write in a `<colgroup>`) or `useColumnWidths`
-directly.
+for widths it used to hand-write in a `<colgroup>`; other `<table>` attributes
+such as `id` or `data-*` pass through) or `useColumnWidths` directly. A column
+the app hides with `display: none` (on its cells and its `<col>`) is skipped
+when borders are measured; after showing or hiding one, dispatch a bubbling
+`terras-columns-change` event on the table and dragged widths reset — they were
+measured for the old set of columns, so a re-shown one would come back at 0.
 
 Sorting is a header cell plus a hook, and the hook decides where the sort
 happens. `useSortable(rows, { code: r => r.code, qty: r => r.qty })` reorders in

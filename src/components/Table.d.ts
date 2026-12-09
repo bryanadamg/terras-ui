@@ -21,7 +21,7 @@ export interface TableProps {
    * its parity across it.
    */
   striped?: boolean;
-  /** Drag a header cell's right border to size that column; double-click it to reset. Widths aren't persisted. */
+  /** Drag a header cell's right border to size that column; double-click it to reset. Widths aren't persisted. A `display:none` (hidden) column is skipped. */
   resizable?: boolean;
   style?: CSSProperties;
   className?: string;
@@ -49,11 +49,12 @@ export interface ColumnWidths {
 /**
  * Draggable column borders for a `<table>` you render yourself. `defaults` is
  * only needed by a grid that hand-writes its column widths — what the columns
- * render as before the first drag.
+ * render as before the first drag. Dispatch a bubbling `terras-columns-change`
+ * event on the table after showing or hiding a column: dragged widths are reset.
  */
 export declare function useColumnWidths(defaults?: (number | string)[]): ColumnWidths;
 
-export interface ResizableTableProps {
+export interface ResizableTableProps extends Omit<TableHTMLAttributes<HTMLTableElement>, 'style' | 'className' | 'children'> {
   defaults?: (number | string)[];
   style?: CSSProperties;
   className?: string;
@@ -63,6 +64,8 @@ export interface ResizableTableProps {
 /**
  * A plain `<table>` whose columns the user can drag, for a grid that paints its
  * own cells. It owns the `<colgroup>`. A `.terras-table` takes `<Table resizable>`.
+ * Other `<table>` attributes (`id`, `data-*`, `aria-*`) pass through; its own
+ * pointer handlers and ref win over yours.
  */
 export declare function ResizableTable(props: ResizableTableProps): ReactElement;
 
