@@ -21,6 +21,7 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 | `components/ConfirmModal` | Confirm/cancel dialog — a `Modal` + `Button` composition, `tone` picks the confirm button (`warning` maps to the plain face) |
 | `components/FormSection` | Field group under a solid header bar — the accent under classic, matching the sidebar's section bands |
 | `components/Table` | Ruled classic table (`.EmptyRow` for the empty state — with an optional `icon` slot, `stickyCols` to freeze leading columns, `dense` / `striped` for erp's list-view density and zebra rows, `resizable` + `useColumnWidths` / `ResizableTable` for draggable column borders, `.SortableTh` + `useSortable` / `useServerSort` for sortable headers, `useRowSelection` + `.SelectAllCell` / `.RowCheckboxCell` for bulk-select, `.ExpanderCell` + `.ExpandedRowPanel` + `rowStateBg` for rows that open a detail panel) |
+| `components/ColumnsButton` | Excel-style hide/show columns for a `<table data-cols="id">` — a toolbar dropdown of checkboxes plus a right-click Hide / Show on the header row, a bar marking where columns are hidden. Controlled (`hidden` + `onHiddenChange`); saving the choice stays in the app |
 | `components/Skeleton` | Loading stand-ins that carry the shape of what's coming — `TableSkeleton` rows (+ `useTableSkeletonMetrics`), `ListSkeleton`, `PanelSkeleton`, `CardGridSkeleton`, `TableBlockSkeleton`, and the `Loading` marquee for a wait with no shape |
 | `components/DetailGrid` | Read-only record fields as a `<dl>` — `.Detail` cells, stacked across `columns` or `inline` (label left, value right); empty values hold their place with a muted — |
 | `components/EmptyState` | "Nothing here" for a pane that isn't a table body — recessed well, optional glyph slot, italic message, room for an action under it |
@@ -100,6 +101,31 @@ the app hides with `display: none` (on its cells and its `<col>`) is skipped
 when borders are measured; after showing or hiding one, dispatch a bubbling
 `terras-columns-change` event on the table and dragged widths reset — they were
 measured for the old set of columns, so a re-shown one would come back at 0.
+
+`ColumnsButton` hides columns that way and fires that event for you. Tag the
+table `data-cols="<id>"` and put `<ColumnsButton table="<id>" hidden={…}
+onHiddenChange={…} />` in its toolbar. Columns come from the table's last header
+row and are hidden by an injected stylesheet, so the view's cells are untouched;
+unlabelled cells (chevron, checkbox, actions) can't be hidden. A column's key —
+what `hidden` holds — is its header cell's `data-col`, else its text, so **give a
+translated header a `data-col`**, or switching language changes its key and the
+column comes back. Saving `hidden` is the app's: erp keeps it per user on the
+server (`/preferences/table_cols_<id>`) and caches it in localStorage so a reload
+doesn't flash the hidden columns. A row holding a `colSpan` cell (detail panel,
+empty state, totals) keeps all its cells. `labels` and the `icon` / `hideIcon` /
+`showIcon` slots are for the app's language and icon set.
+
+```jsx
+const [hidden, setHidden] = useStoredState('cols:orders', [])
+
+<Window.Toolbar>
+  <ColumnsButton table="orders" hidden={hidden} onHiddenChange={setHidden} icon={<Columns3 size={12} />} />
+</Window.Toolbar>
+<Table data-cols="orders" resizable>
+  <thead><tr><th data-col="code">{t('code')}</th><th data-col="qty">{t('qty')}</th><th /></tr></thead>
+  …
+</Table>
+```
 
 Sorting is a header cell plus a hook, and the hook decides where the sort
 happens. `useSortable(rows, { code: r => r.code, qty: r => r.qty })` reorders in

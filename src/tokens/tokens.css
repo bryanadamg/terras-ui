@@ -578,6 +578,9 @@
   --terras-menu-trigger-text: #555555;
   --terras-menu-hover-bg: #e8f0f8;
   --terras-menu-danger-hover-bg: #fff0f0;
+  /* ColumnsButton's dropdown: the rule over "Show all columns" and its link text. */
+  --terras-menu-rule: #c0c0c0;
+  --terras-menu-link: #0645ad;
   --terras-check-hover-ring: rgba(26, 61, 107, 0.30);
   --terras-tooltip-bg: #2f3136;
   --terras-tooltip-text: #f2f2f2;

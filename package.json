@@ -32,6 +32,7 @@
     "./components/Button": { "types": "./src/components/Button.d.ts", "default": "./src/components/Button.js" },
     "./components/Chip": { "types": "./src/components/Chip.d.ts", "default": "./src/components/Chip.js" },
     "./components/CityMatrix": { "types": "./src/components/CityMatrix.d.ts", "default": "./src/components/CityMatrix.js" },
+    "./components/ColumnsButton": { "types": "./src/components/ColumnsButton.d.ts", "default": "./src/components/ColumnsButton.js" },
     "./components/Combobox": { "types": "./src/components/Combobox.d.ts", "default": "./src/components/Combobox.js" },
     "./components/ConfirmModal": { "types": "./src/components/ConfirmModal.d.ts", "default": "./src/components/ConfirmModal.js" },
     "./components/DetailGrid": { "types": "./src/components/DetailGrid.d.ts", "default": "./src/components/DetailGrid.js" },

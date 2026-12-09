@@ -132,6 +132,7 @@ function unpinCells(table) {
 
 /**
  * @param {{ minWidth?: number|string, stickyCols?: number, dense?: boolean, striped?: boolean, resizable?: boolean, style?: object, className?: string, children: React.ReactNode }} props
+ *   — other <table> attributes (id, data-*, aria-*) pass through.
  */
 function Table(props) {
     // Always called (hooks can't be conditional); only wired up when resizable.
@@ -167,13 +168,17 @@ function Table(props) {
         };
     }, [stickyCols, props.children]);
 
-    attrs.className = 'terras-table'
+    // Other <table> attributes (data-cols for ColumnsButton, id, aria-*) pass through.
+    const rest = Object.assign({}, props);
+    ['minWidth', 'stickyCols', 'dense', 'striped', 'resizable', 'style', 'className', 'children'].forEach(function (k) { delete rest[k]; });
+    const el = Object.assign(rest, attrs);
+    el.className = 'terras-table'
         + (props.dense ? ' terras-table-dense' : '')
         + (props.striped ? ' terras-table-striped' : '')
         + (props.className ? ' ' + props.className : '');
     return React.createElement(
         'table',
-        attrs,
+        el,
         props.resizable ? React.createElement('colgroup', null, colw.cols()) : null,
         props.children,
     );

@@ -1,6 +1,7 @@
 import type { ReactElement, CSSProperties, ReactNode, ThHTMLAttributes, TableHTMLAttributes, RefObject } from 'react';
 
-export interface TableProps {
+/** Other <table> attributes (id, data-*, aria-*) pass through to the element. */
+export interface TableProps extends Omit<TableHTMLAttributes<HTMLTableElement>, 'style' | 'className' | 'children'> {
   minWidth?: number | string;
   /**
    * Freeze this many leading columns while the rest scroll horizontally —
