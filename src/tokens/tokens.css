@@ -350,6 +350,14 @@
   --terras-sidebar-section-border-bottom: var(--terras-accent-deep);
   --terras-sidebar-footer-bg: #eceff6;
   --terras-sidebar-footer-border: #d3dae8;
+  /* The account card on that strip (Sidebar's IdentityCard): its coloured
+     spine, the white photo well the avatar sits in, and the role tag. */
+  --terras-sidebar-card-spine: linear-gradient(to bottom, #4a7ddb, #003080);
+  --terras-sidebar-card-well: #ffffff;
+  --terras-sidebar-card-well-inset: #e8edf8;
+  --terras-sidebar-card-role-bg: #c9d6f2;
+  --terras-sidebar-card-role-border: #8f9dc4;
+  --terras-sidebar-card-role-color: #26365f;
 
   /* ── Interactive chrome (erp xpTheme.tsx xpBtn / xpInput / BTN_TONES) ────────
      The XP button face is a top-light gradient with a two-tone 1px border

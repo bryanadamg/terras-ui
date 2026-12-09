@@ -1,4 +1,4 @@
-import type { ReactElement, CSSProperties, ReactNode, Ref, UIEvent } from 'react';
+import type { ReactElement, CSSProperties, ReactNode, Ref, UIEvent, ButtonHTMLAttributes } from 'react';
 import type { SidebarItemSpec, SidebarSectionSpec } from './types';
 
 /** A slot that can adapt itself to the icon rail. Pass a plain node when the
@@ -61,7 +61,32 @@ export interface SidebarProps {
   style?: CSSProperties;
 }
 
-declare function Sidebar(props: SidebarProps): ReactElement;
+export interface IdentityCardProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'role' | 'name'> {
+  /** The signed-in user's display name. */
+  name: ReactNode;
+  /** Role tag under the name, set in caps. Omit to draw none. */
+  role?: ReactNode;
+  /** The face, ~26px — a slot (erp/crm/sku pass their PixelAvatar). Sits in a
+   *  white photo well. */
+  avatar?: ReactNode;
+  /** Trailing glyph (a gear, when the card opens Settings) — a slot; dims at
+   *  rest, full on hover/active, hidden on the rail. */
+  icon?: ReactNode;
+  /** Pass the `footer` slot's `collapsed`: on the rail only the face shows.
+   *  `title` then defaults to `name` when it is a string. */
+  collapsed?: boolean;
+  /** Its page (Settings) is current — lit, `aria-current="page"`. */
+  active?: boolean;
+}
 
-export { Sidebar };
+/** The account card for Sidebar's `footer` slot: spine, avatar well, name over
+ *  a role tag, trailing icon. Other props go to the <button>. */
+declare function IdentityCard(props: IdentityCardProps): ReactElement;
+
+declare function Sidebar(props: SidebarProps): ReactElement;
+declare namespace Sidebar {
+  export { IdentityCard };
+}
+
+export { Sidebar, IdentityCard };
 export default Sidebar;

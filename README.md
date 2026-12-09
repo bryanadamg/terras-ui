@@ -15,7 +15,7 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 | Import | What it is |
 | --- | --- |
 | `components/AppHeader` | Full-bleed blue top band — page name + global actions |
-| `components/Sidebar` | Nav rail: brand block, flat items and/or gradient sections, footer — collapses to an icon rail |
+| `components/Sidebar` | Nav rail: brand block, flat items and/or gradient sections, footer — collapses to an icon rail. `IdentityCard` is the account card for its `footer` |
 | `components/Window` | The view frame — under classic a card like `Modal` (one 1px edge, soft lift) around Porcelain list chrome (flat warm toolbar, body and status bar); the 2px bevel elsewhere — + `.TitleBar` / `.Toolbar` / `.Separator` / `.Count` / `.Body` / `.StatusBar` |
 | `components/Modal` | The page's chrome one layer up — under classic, `Window`'s flat accent title bar framed like the page card (one 1px edge, soft shadow) on the Sapphire Frost near-white: backdrop, title bar with close box, footer actions. `modeless` drops the backdrop and makes the panel draggable |
 | `components/ConfirmModal` | Confirm/cancel dialog — a `Modal` + `Button` composition, `tone` picks the confirm button (`warning` maps to the plain face) |
@@ -24,6 +24,7 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 | `components/Skeleton` | Loading stand-ins that carry the shape of what's coming — `TableSkeleton` rows (+ `useTableSkeletonMetrics`), `ListSkeleton`, `PanelSkeleton`, `CardGridSkeleton`, `TableBlockSkeleton`, and the `Loading` marquee for a wait with no shape |
 | `components/DetailGrid` | Read-only record fields as a `<dl>` — `.Detail` cells, stacked across `columns` or `inline` (label left, value right); empty values hold their place with a muted — |
 | `components/EmptyState` | "Nothing here" for a pane that isn't a table body — recessed well, optional glyph slot, italic message, room for an action under it |
+| `components/ScrollEnd` | A list that loads as it scrolls: `ScrollEnd` (sentinel inside `Window.Body`, calls `onMore` ~600px before the end) and `ScrollStatus` (the "N of M loaded" `Window.StatusBar`). The fetch stays in the app |
 | `components/Pager` | Prev/next paginator footer — the row window on the left, `Prev` / `Page x / y` / `Next` on the right. Is a `Window.StatusBar`; `inline` fits it into one you already render |
 | `components/Tabs` | Tab strip seated in the pane below it — renders the row only. Under classic, inactive tabs are bare labels and the active tab carries a 2px accent cap |
 | `components/ProgressBar` | Recessed progress track — up to three stacked segments, a threshold marker, `outside`/`inside` percent label |
@@ -49,6 +50,7 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 | `components/AppLoadBar` | Determinate strip for a boot-time data load — takes `done` / `total`, the counting stays app-side |
 | `components/AccessDenied` | Panel swapped in for a route's content when the user lacks its permission — the shell stays around it, `onBack` is a callback, not a router |
 | `components/CityMatrix` | The dot-matrix city behind the sign-in field — a canvas of blinking dots over a generated grid |
+| `scanner` | `useScannerFocus(ref, active?)` — keeps a scan box focused for a keyboard-wedge barcode scanner and pulls stray keystrokes into it. Camera scanning stays app-side |
 | `types` | Type-only: the shared prop vocabularies (`ShellTone`, `ButtonTone`, `ChipFamily`, `ToggleTone`, …) — `import type { ShellTone } from '@bryanadamg/terras-ui/types'` instead of restating the words locally |
 | `styles` | The style primitives the above are built from (`bevel`, `panel`, `recessed`, `titleBar`, `toolbar`, `field`, `button`, `toggleChip`, `cssVar`, `font`, `fs`, `trackingCaps`) — for a one-off surface that has no component yet |
 
@@ -459,9 +461,25 @@ const [collapsed, setCollapsed] = useState(false)
   collapsed={collapsed}
   onToggleCollapsed={() => setCollapsed(c => !c)}
   sections={sections}
-  footer={({ collapsed }) => (collapsed ? <Avatar /> : <IdCard user={user} />)}
+  footer={({ collapsed }) => (
+    <IdentityCard
+      collapsed={collapsed}
+      name={user.name}
+      role={user.role}
+      avatar={<PixelAvatar seed={user.email} size={26} />}
+      icon={<Settings size={12} />}
+      active={onSettings}
+      onClick={() => navigate('/settings')}
+    />
+  )}
 />
 ```
+
+`IdentityCard` (from the same entry) is the account card all three apps draw
+there: a spine, the avatar in a white photo well, name over a caps role tag, a
+trailing icon that dims at rest. On the rail only the face stays, gliding on the
+same `--terras-sidebar-motion` as the rows; `title` then defaults to the name.
+Avatar and icon are slots. Its colours are the `--terras-sidebar-card-*` tokens.
 
 At rail width labels drop to a native `title` tooltip, a `sub` row keeps its
 `--terras-sidebar-sub-bg` tint in place of its indent, and a section band shrinks to

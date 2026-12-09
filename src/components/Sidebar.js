@@ -645,5 +645,133 @@ function Sidebar(props) {
     );
 }
 
+const ellipsis = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+
+/**
+ * The account card for the `footer` slot — erp's ID card, which crm and sku
+ * each carried a copy of: a coloured spine, the avatar in a white photo well,
+ * name over a role tag, and a trailing icon (a gear: the card opens Settings).
+ * On the rail it keeps only the face; the spine, padding and text glide away
+ * with the rest of the Sidebar.
+ *
+ * `avatar` and `icon` are slots (no avatar or icon library here). Other props
+ * (title, aria-*, data-*, onMouseEnter for a prefetch) pass to the <button>.
+ */
+function IdentityCard(props) {
+    const hoverState = React.useState(false);
+    const lit = hoverState[0] || !!props.active;
+    const collapsed = !!props.collapsed;
+    const rest = Object.assign({}, props);
+    ['name', 'role', 'avatar', 'icon', 'collapsed', 'active', 'style'].forEach((k) => { delete rest[k]; });
+
+    return React.createElement(
+        'button',
+        Object.assign({
+            type: 'button',
+            title: collapsed && typeof props.name === 'string' ? props.name : undefined,
+            'aria-current': props.active ? 'page' : undefined,
+        }, rest, {
+            onMouseEnter: (e) => { hoverState[1](true); if (props.onMouseEnter) props.onMouseEnter(e); },
+            onMouseLeave: (e) => { hoverState[1](false); if (props.onMouseLeave) props.onMouseLeave(e); },
+            style: Object.assign(
+                S.raised(S.cssVar('sidebar-item-border', '#e3e8f1'), S.cssVar('sidebar-footer-border', '#d3dae8')),
+                {
+                    display: 'flex',
+                    alignItems: 'stretch',
+                    overflow: 'hidden',
+                    width: '100%',
+                    padding: 0,
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    font: 'inherit',
+                    color: S.cssVar('sidebar-active-color', '#10276b'),
+                    background: lit ? S.cssVar('sidebar-active-bg', '#ffffff') : S.cssVar('sidebar-sub-bg', '#eef2f9'),
+                },
+                props.style,
+            ),
+        }),
+        React.createElement('span', {
+            'aria-hidden': true,
+            style: {
+                width: collapsed ? 0 : 3,
+                flexShrink: 0,
+                background: S.cssVar('sidebar-card-spine', 'linear-gradient(to bottom, #4a7ddb, #003080)'),
+                transition: 'width ' + GLIDE,
+            },
+        }),
+        React.createElement(
+            'span',
+            {
+                style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: collapsed ? 1 : '4px 6px',
+                    minWidth: 0,
+                    flex: 1,
+                    transition: 'padding ' + GLIDE,
+                },
+            },
+            // Photo well: a white frame, so the face reads as an ID photo
+            // rather than a sprite dropped on the rail.
+            props.avatar ? React.createElement('span', {
+                style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    padding: 1,
+                    background: S.cssVar('sidebar-card-well', '#ffffff'),
+                    border: '1px solid ' + S.cssVar('sidebar-border', '#c2ccdf'),
+                    borderRadius: 3,
+                    boxShadow: 'inset 1px 1px 0 ' + S.cssVar('sidebar-card-well-inset', '#e8edf8'),
+                },
+            }, props.avatar) : null,
+            React.createElement(
+                'span',
+                {
+                    style: {
+                        display: 'flex',
+                        minWidth: 0,
+                        flex: 1,
+                        flexDirection: 'column',
+                        opacity: collapsed ? 0 : 1,
+                        transition: 'opacity ' + GLIDE,
+                    },
+                },
+                React.createElement('span', { style: Object.assign({ fontSize: S.fs.sub, fontWeight: 'bold' }, ellipsis) }, props.name),
+                props.role ? React.createElement('span', {
+                    style: Object.assign({
+                        alignSelf: 'flex-start',
+                        maxWidth: '100%',
+                        marginTop: 1,
+                        padding: '0 3px',
+                        fontSize: S.fs.sm,
+                        fontWeight: 'bold',
+                        letterSpacing: S.trackingCaps,
+                        textTransform: 'uppercase',
+                        borderRadius: 2,
+                        background: S.cssVar('sidebar-card-role-bg', '#c9d6f2'),
+                        border: '1px solid ' + S.cssVar('sidebar-card-role-border', '#8f9dc4'),
+                        color: S.cssVar('sidebar-card-role-color', '#26365f'),
+                    }, ellipsis),
+                }, props.role) : null,
+            ),
+            props.icon ? React.createElement('span', {
+                'aria-hidden': true,
+                style: {
+                    display: 'flex',
+                    flexShrink: 0,
+                    opacity: collapsed ? 0 : lit ? 1 : 0.65,
+                    transition: 'opacity ' + GLIDE,
+                },
+            }, props.icon) : null,
+        ),
+    );
+}
+
+Sidebar.IdentityCard = IdentityCard;
+
 module.exports = Sidebar;
 module.exports.Sidebar = Sidebar;
+module.exports.IdentityCard = IdentityCard;
