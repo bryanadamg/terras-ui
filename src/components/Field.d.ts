@@ -1,4 +1,7 @@
 import type {
+  ForwardRefExoticComponent,
+  RefAttributes,
+  TextareaHTMLAttributes,
   ReactElement,
   CSSProperties,
   InputHTMLAttributes,
@@ -9,9 +12,12 @@ import type {
 
 export type InputProps = InputHTMLAttributes<HTMLInputElement>;
 export type SelectProps = SelectHTMLAttributes<HTMLSelectElement>;
+export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>;
 export type LabelProps = LabelHTMLAttributes<HTMLLabelElement> & { style?: CSSProperties };
 
-export interface SearchFieldProps {
+/** Any other input attribute (id, name, aria-label, onKeyDown, data-*) goes to the <input>. */
+export interface SearchFieldProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'width' | 'style' | 'type' | 'children'> {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -22,13 +28,18 @@ export interface SearchFieldProps {
   grow?: boolean;
   title?: string;
   autoFocus?: boolean;
+  /** The wrapper's box. */
   style?: CSSProperties;
 }
 
-export declare function Input(props: InputProps): ReactElement;
-export declare function Select(props: SelectProps): ReactElement;
+/** The ref reaches the native control (react-hook-form's `register`, focus). */
+export declare const Input: ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInputElement>>;
+export declare const Select: ForwardRefExoticComponent<SelectProps & RefAttributes<HTMLSelectElement>>;
+/** Multi-line field: the same face, `height: auto`, resizable vertically. */
+export declare const Textarea: ForwardRefExoticComponent<TextareaProps & RefAttributes<HTMLTextAreaElement>>;
 export declare function Label(props: LabelProps): ReactElement;
-export declare function SearchField(props: SearchFieldProps): ReactElement;
+/** The ref is the <input>. */
+export declare const SearchField: ForwardRefExoticComponent<SearchFieldProps & RefAttributes<HTMLInputElement>>;
 
 export interface FieldLabelProps {
   children: ReactNode;

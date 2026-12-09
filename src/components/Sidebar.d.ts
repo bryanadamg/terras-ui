@@ -1,4 +1,4 @@
-import type { ReactElement, CSSProperties, ReactNode, Ref, UIEvent } from 'react';
+import type { ReactElement, CSSProperties, ReactNode, Ref, UIEvent, ButtonHTMLAttributes } from 'react';
 import type { SidebarItemSpec, SidebarSectionSpec } from './types';
 
 /** A slot that can adapt itself to the icon rail. Pass a plain node when the
@@ -61,7 +61,50 @@ export interface SidebarProps {
   style?: CSSProperties;
 }
 
-declare function Sidebar(props: SidebarProps): ReactElement;
+export interface IdentityCardProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'role' | 'name'> {
+  /** The signed-in user's display name. A node, so an app can wrap it (erp's
+   *  `<span data-testid="username-display">`). */
+  name: ReactNode;
+  /** Role tag under the name, set in caps. Omit to draw none. */
+  role?: ReactNode;
+  /** The face, 24px — a slot (erp/crm/sku pass their PixelAvatar). Sits in a
+   *  30px white photo well. */
+  avatar?: ReactNode;
+  /** Trailing glyph (a gear, when the card opens Settings) — a slot, drawn at
+   *  11px in currentColor: the card edge at rest, dark blue on hover/active,
+   *  hidden on the rail. */
+  icon?: ReactNode;
+  /** Pass the `footer` slot's `collapsed`: on the rail only the face shows.
+   *  `title` then defaults to `name` when it is a string; open, the card sets
+   *  `data-no-tip` so GlobalTooltip doesn't echo the name it already shows. */
+  collapsed?: boolean;
+  /** Its page (Settings) is current — lit, `aria-current="page"`. */
+  active?: boolean;
+}
 
-export { Sidebar };
+/** The account card for Sidebar's `footer` slot — erp's ID card: top-lit face,
+ *  spine, avatar well, name over a role tag, trailing icon, the sign-in badge's
+ *  hover glimmer. Other props go to the <button>. */
+declare function IdentityCard(props: IdentityCardProps): ReactElement;
+
+export interface SidebarActionProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** The label, set in caps; a string also becomes the title on the rail. */
+  children?: ReactNode;
+  /** A slot — erp: bi-qr-code-scan, sku: lucide ScanLine. */
+  icon?: ReactNode;
+  /** Pass the `top` slot's `collapsed`: the label slides away on the rail. */
+  collapsed?: boolean;
+  /** Its page is current — lit, `aria-current="page"`. */
+  active?: boolean;
+}
+
+/** The rail's one solid action for Sidebar's `top` slot — erp's Quick Scan. */
+declare function SidebarAction(props: SidebarActionProps): ReactElement;
+
+declare function Sidebar(props: SidebarProps): ReactElement;
+declare namespace Sidebar {
+  export { IdentityCard, SidebarAction };
+}
+
+export { Sidebar, IdentityCard, SidebarAction };
 export default Sidebar;

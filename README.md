@@ -14,16 +14,19 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 
 | Import | What it is |
 | --- | --- |
+| `components/AppFrame` | erp's inset desktop shell — the `Sidebar` (its props as `sidebar`) and the page as two cards on a darker desk, the rail card sized from the Sidebar's drawn width and grown toward an approaching cursor. Children fill the page card |
 | `components/AppHeader` | Full-bleed blue top band — page name + global actions |
-| `components/Sidebar` | Nav rail: brand block, flat items and/or gradient sections, footer — collapses to an icon rail |
+| `components/Sidebar` | Nav rail: brand block, flat items and/or gradient sections, footer — collapses to an icon rail. `IdentityCard` is the account card for its `footer`, `SidebarAction` the solid action (Quick Scan) for its `top` |
 | `components/Window` | The view frame — under classic a card like `Modal` (one 1px edge, soft lift) around Porcelain list chrome (flat warm toolbar, body and status bar); the 2px bevel elsewhere — + `.TitleBar` / `.Toolbar` / `.Separator` / `.Count` / `.Body` / `.StatusBar` |
 | `components/Modal` | The page's chrome one layer up — under classic, `Window`'s flat accent title bar framed like the page card (one 1px edge, soft shadow) on the Sapphire Frost near-white: backdrop, title bar with close box, footer actions. `modeless` drops the backdrop and makes the panel draggable |
-| `components/ConfirmModal` | Confirm/cancel dialog — a `Modal` + `Button` composition, `tone` picks the confirm button (`warning` maps to the plain face) |
+| `components/ConfirmModal` | Confirm/cancel dialog — a `Modal` + `Button` composition, `tone` picks the confirm button (`warning` maps to the plain face). `ConfirmProvider` + `useConfirm` make it awaitable in place of `window.confirm`, asking twice before a delete |
 | `components/FormSection` | Field group under a solid header bar — the accent under classic, matching the sidebar's section bands |
 | `components/Table` | Ruled classic table (`.EmptyRow` for the empty state — with an optional `icon` slot, `stickyCols` to freeze leading columns, `dense` / `striped` for erp's list-view density and zebra rows, `resizable` + `useColumnWidths` / `ResizableTable` for draggable column borders, `.SortableTh` + `useSortable` / `useServerSort` for sortable headers, `useRowSelection` + `.SelectAllCell` / `.RowCheckboxCell` for bulk-select, `.ExpanderCell` + `.ExpandedRowPanel` + `rowStateBg` for rows that open a detail panel) |
+| `components/ColumnsButton` | Excel-style hide/show columns for a `<table data-cols="id">` — a toolbar dropdown of checkboxes plus a right-click Hide / Show on the header row, a bar marking where columns are hidden. Controlled (`hidden` + `onHiddenChange`); saving the choice stays in the app |
 | `components/Skeleton` | Loading stand-ins that carry the shape of what's coming — `TableSkeleton` rows (+ `useTableSkeletonMetrics`), `ListSkeleton`, `PanelSkeleton`, `CardGridSkeleton`, `TableBlockSkeleton`, and the `Loading` marquee for a wait with no shape |
 | `components/DetailGrid` | Read-only record fields as a `<dl>` — `.Detail` cells, stacked across `columns` or `inline` (label left, value right); empty values hold their place with a muted — |
 | `components/EmptyState` | "Nothing here" for a pane that isn't a table body — recessed well, optional glyph slot, italic message, room for an action under it |
+| `components/ScrollEnd` | A list that loads as it scrolls: `ScrollEnd` (sentinel inside `Window.Body`, calls `onMore` ~600px before the end) and `ScrollStatus` (the "N of M loaded" `Window.StatusBar`). The fetch stays in the app |
 | `components/Pager` | Prev/next paginator footer — the row window on the left, `Prev` / `Page x / y` / `Next` on the right. Is a `Window.StatusBar`; `inline` fits it into one you already render |
 | `components/Tabs` | Tab strip seated in the pane below it — renders the row only. Under classic, inactive tabs are bare labels and the active tab carries a 2px accent cap |
 | `components/ProgressBar` | Recessed progress track — up to three stacked segments, a threshold marker, `outside`/`inside` percent label |
@@ -38,9 +41,10 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 | `components/HeaderButton` | Ghost controls for the app header band — `HeaderButton` (default) and `HeaderSelect`: transparent, white, a faint white edge; hover washes white. For scan/feedback/search buttons and the language picker in `AppHeader`'s `right` slot. `LogoutButton` stays the one flat red action |
 | `components/LogoutButton` | The header's logout control — erp's flat red, deliberately not the `danger` tone (see below) |
 | `components/MobileShell` | The phone shell (+ `useIsMobile`, `(max-width: 767px)`, false on the server): `header` slot, scrolling page, a tab bar in the sidebar palette (`tabs: { key, label, icon?, active?, onClick }[]`), and an optional full-menu sheet (`menu` sections, controlled `menuOpen`/`onMenuOpenChange`). With `menu`, a trailing menu tab is lit while open or when no tab is active; the page stays mounted under the sheet. Routing, icons and header contents stay in the app |
-| `components/Field` | `Input`, `Select`, `Label`, `SearchField` — recessed field chrome; `FieldLabel` (bold form label + optional hint) and `FormError` (the submit-rejected banner) |
+| `components/Field` | `Input`, `Select`, `Textarea`, `Label`, `SearchField` — recessed field chrome. The fields forward their `ref` (react-hook-form's `register` works on them); `SearchField` passes any other attribute (`aria-label`, `id`, `onKeyDown`, `data-*`) and its ref to the `<input>`, so no `display: contents` wrapper is needed to name or mark it. `FieldLabel` (bold form label + optional hint) and `FormError` (the submit-rejected banner) |
 | `components/Combobox` | Type-to-search single select — trigger with a ▼ well, portaled popup with its own search box |
 | `components/Chip` | Status chip over the five shared status families |
+| `components/CodeChip` | A document or item code — unboxed monospace, `tier` 1 (this row's own code: bold) or 2 (a code pointing elsewhere: muted, smaller), `link` for one that jumps somewhere (pale blue badge). A clipped code pops out whole on hover. Never a status — that's `Chip` |
 | `components/ToggleChip` | Pressed/unpressed chip, tones `blue` / `green` / `red` / `amber` |
 | `components/FilterChipBar` | Segmented "pick one (or many) of these" filter row |
 | `components/SegmentedBar` | Its stateless sibling — a flush group of plain actions |
@@ -49,6 +53,7 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 | `components/AppLoadBar` | Determinate strip for a boot-time data load — takes `done` / `total`, the counting stays app-side |
 | `components/AccessDenied` | Panel swapped in for a route's content when the user lacks its permission — the shell stays around it, `onBack` is a callback, not a router |
 | `components/CityMatrix` | The dot-matrix city behind the sign-in field — a canvas of blinking dots over a generated grid |
+| `scanner` | `useScannerFocus(ref, active?)` — keeps a scan box focused for a keyboard-wedge barcode scanner and pulls stray keystrokes into it. Camera scanning stays app-side |
 | `types` | Type-only: the shared prop vocabularies (`ShellTone`, `ButtonTone`, `ChipFamily`, `ToggleTone`, …) — `import type { ShellTone } from '@bryanadamg/terras-ui/types'` instead of restating the words locally |
 | `styles` | The style primitives the above are built from (`bevel`, `panel`, `recessed`, `titleBar`, `toolbar`, `field`, `button`, `toggleChip`, `cssVar`, `font`, `fs`, `trackingCaps`) — for a one-off surface that has no component yet |
 
@@ -98,6 +103,31 @@ the app hides with `display: none` (on its cells and its `<col>`) is skipped
 when borders are measured; after showing or hiding one, dispatch a bubbling
 `terras-columns-change` event on the table and dragged widths reset — they were
 measured for the old set of columns, so a re-shown one would come back at 0.
+
+`ColumnsButton` hides columns that way and fires that event for you. Tag the
+table `data-cols="<id>"` and put `<ColumnsButton table="<id>" hidden={…}
+onHiddenChange={…} />` in its toolbar. Columns come from the table's last header
+row and are hidden by an injected stylesheet, so the view's cells are untouched;
+unlabelled cells (chevron, checkbox, actions) can't be hidden. A column's key —
+what `hidden` holds — is its header cell's `data-col`, else its text, so **give a
+translated header a `data-col`**, or switching language changes its key and the
+column comes back. Saving `hidden` is the app's: erp keeps it per user on the
+server (`/preferences/table_cols_<id>`) and caches it in localStorage so a reload
+doesn't flash the hidden columns. A row holding a `colSpan` cell (detail panel,
+empty state, totals) keeps all its cells. `labels` and the `icon` / `hideIcon` /
+`showIcon` slots are for the app's language and icon set.
+
+```jsx
+const [hidden, setHidden] = useStoredState('cols:orders', [])
+
+<Window.Toolbar>
+  <ColumnsButton table="orders" hidden={hidden} onHiddenChange={setHidden} icon={<Columns3 size={12} />} />
+</Window.Toolbar>
+<Table data-cols="orders" resizable>
+  <thead><tr><th data-col="code">{t('code')}</th><th data-col="qty">{t('qty')}</th><th /></tr></thead>
+  …
+</Table>
+```
 
 Sorting is a header cell plus a hook, and the hook decides where the sort
 happens. `useSortable(rows, { code: r => r.code, qty: r => r.qty })` reorders in
@@ -459,9 +489,34 @@ const [collapsed, setCollapsed] = useState(false)
   collapsed={collapsed}
   onToggleCollapsed={() => setCollapsed(c => !c)}
   sections={sections}
-  footer={({ collapsed }) => (collapsed ? <Avatar /> : <IdCard user={user} />)}
+  footer={({ collapsed }) => (
+    <IdentityCard
+      collapsed={collapsed}
+      name={user.name}
+      role={user.role}
+      avatar={<PixelAvatar seed={user.email} size={24} />}
+      icon={<Settings size={12} />}
+      active={onSettings}
+      onClick={() => navigate('/settings')}
+    />
+  )}
 />
 ```
+
+`SidebarAction` (same entry) is the rail's one solid action for the `top`
+slot — erp's Quick Scan: full width, filled blue (`--terras-sidebar-action-*`),
+an icon slot and a caps label that slides away on the rail, where it becomes the
+title: `top={({ collapsed }) => <SidebarAction collapsed={collapsed} icon={…}
+onClick={…}>Quick Scan</SidebarAction>}`.
+
+`IdentityCard` (from the same entry) is erp's ID card, the account card all
+three apps draw there: a light top-lit face, a coloured spine, the avatar (24px)
+in a white photo well, name over a caps role tag, and a trailing icon that
+darkens on hover. Hover lifts it like a button and rakes the sign-in badge's
+glimmer across it — it is the same object as `LoginScreen.IdCard`. On the rail
+only the face stays, gliding on the same `--terras-sidebar-motion` as the rows;
+`title` then defaults to the name. Avatar and icon are slots. Its colours are
+the `--terras-sidebar-card-*` tokens.
 
 At rail width labels drop to a native `title` tooltip, a `sub` row keeps its
 `--terras-sidebar-sub-bg` tint in place of its indent, and a section band shrinks to
@@ -524,9 +579,47 @@ not off state fed by `onExpandedChange`, which lands a render later.
 
 Touch screens have no hover: start such a device pinned (`matchMedia('(hover: none)')`).
 
+`AppFrame` is the shell all three apps put this rail in — erp's inset shell: the
+sidebar and the page are two cards on a darker desk, `--terras-shell-gap` (8px)
+around and between them. It renders the `Sidebar` from its `sidebar` prop and
+wires it to its card: the card follows the drawn width (`onExpandedChange`),
+grows up to 20px toward an approaching cursor over the gap (`onApproach`, the
+page card never moves), and moves on `--terras-shell-motion-open` /
+`-close`, which it also hands the Sidebar's glide. Your own `onExpandedChange` /
+`onApproach` still fire. Children fill the page card, a flex column:
+
+```jsx
+if (isMobile) return <MobileShell … />
+
+<AppFrame sidebar={{ expandOnHover: canHover, collapsed: !pinned, onToggleCollapsed, pinIcon, sections, footer }}>
+  <AppHeader title={title} right={…} />
+  <main style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 'var(--terras-content-pad)' }}><Outlet /></main>
+</AppFrame>
+```
+
+The desk fills `--terras-app-vh` (so it follows the interface scale). Colours
+and curves are the `--terras-shell-*` tokens; erp, whose shell is laid out by
+its own globals.css, reads the same tokens there.
+
 Hover hooks exist on both rows and section bands (`onMouseEnter` / `onMouseLeave`
 on an item or a section spec) for app-level work such as a debounced route
 prefetch. They fire alongside the Sidebar's own hover paint, never instead of it.
+
+`ConfirmProvider` + `useConfirm` are erp's way of asking first, in the app's
+own chrome rather than the browser's `window.confirm` (its own font, captioned
+with the origin, blocking the page). Mount the provider once; anywhere below:
+
+```jsx
+const { confirm } = useConfirm()
+if (!(await confirm({ title: `Delete ${code}`, message: 'This cannot be undone.', confirmText: 'Delete' }))) return
+```
+
+A title starting "Delete" asks a second time, and that second button stays
+disabled for 800ms — it sits where the first one was, so a double-click can't
+answer both. Pass `twice` when the title is translated. The dialog renders
+where the provider sits: if that's outside the theme class, give the provider
+`className="ui-style-classic"`. `labels` words it in the app's language, `icons`
+puts a glyph per tone in the title bar.
 
 **Both stylesheets are required.** `terras-ui/css` is the custom properties; `terras-ui/chrome` carries the rules an inline style object cannot express (`:hover` / `:focus` / `::placeholder`, scrollbars, and the table `th`/`td` descendant selectors). Without the second one, buttons lose their press motion and tables render unruled. A third, `terras-ui/scale.css`, is optional — see **Interface scale** below.
 

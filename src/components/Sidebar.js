@@ -645,5 +645,216 @@ function Sidebar(props) {
     );
 }
 
+const ellipsis = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+const CARD_EDGE = S.cssVar('sidebar-card-edge', '#7b86a8');
+
+/**
+ * The account card for the `footer` slot — erp's ID card (Sidebar.tsx), which
+ * crm and sku each carried a copy of: a light top-lit face, a coloured spine,
+ * the avatar in a white photo well, name over a role tag, and a trailing icon
+ * (a gear: the card opens Settings). Hover lifts it like a button and rakes the
+ * sign-in badge's glimmer across it (`.terras-badge-static`, chrome.css) — it is
+ * the same object as LoginScreen's IdCard. On the rail it keeps only the face;
+ * the spine, padding and text glide away with the rest of the Sidebar.
+ *
+ * `avatar` (~24px; the well is 30px) and `icon` are slots. Other props (title,
+ * aria-*, data-*, onMouseEnter for a prefetch) pass to the <button>.
+ */
+function IdentityCard(props) {
+    const hoverState = React.useState(false);
+    const hovered = hoverState[0];
+    const lit = hovered || !!props.active;
+    const collapsed = !!props.collapsed;
+    const rest = Object.assign({}, props);
+    ['name', 'role', 'avatar', 'icon', 'collapsed', 'active', 'style', 'className'].forEach((k) => { delete rest[k]; });
+
+    return React.createElement(
+        'button',
+        Object.assign({
+            type: 'button',
+            // Open, the card names itself (name, role, gear), so no tooltip on
+            // top — and no GlobalTooltip echo of the clipped name. On the rail
+            // only the face is left, so the name becomes its title.
+            title: collapsed && typeof props.name === 'string' ? props.name : undefined,
+            'data-no-tip': collapsed ? undefined : '',
+            'aria-current': props.active ? 'page' : undefined,
+        }, rest, {
+            className: 'terras-btn terras-badge terras-badge-static' + (props.className ? ' ' + props.className : ''),
+            onMouseEnter: (e) => { hoverState[1](true); if (props.onMouseEnter) props.onMouseEnter(e); },
+            onMouseLeave: (e) => { hoverState[1](false); if (props.onMouseLeave) props.onMouseLeave(e); },
+            style: Object.assign({
+                width: '100%',
+                padding: 0,
+                borderRadius: 6,
+                position: 'relative',
+                background: lit
+                    ? S.cssVar('sidebar-card-bg-hover', 'linear-gradient(to bottom, #ffffff, #e6ecfa)')
+                    : S.cssVar('sidebar-card-bg', 'linear-gradient(to bottom, #f7f9ff, #dde4f4)'),
+                borderTop: '1px solid ' + S.cssVar('sidebar-card-edge-light', '#ffffff'),
+                borderLeft: '1px solid ' + S.cssVar('sidebar-card-edge-light', '#ffffff'),
+                borderRight: '1px solid ' + CARD_EDGE,
+                borderBottom: '1px solid ' + CARD_EDGE,
+                color: S.cssVar('sidebar-active-color', '#10276b'),
+                fontFamily: S.font,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'stretch',
+                textAlign: 'left',
+                overflow: 'hidden',
+            }, props.style),
+        }),
+        // Accent spine — the coloured edge of the ID card.
+        React.createElement('span', {
+            'aria-hidden': true,
+            style: {
+                width: collapsed ? 0 : 3,
+                flexShrink: 0,
+                background: S.cssVar('sidebar-card-spine', 'linear-gradient(to bottom, #4a7ddb, #003080)'),
+                transition: 'width ' + GLIDE,
+            },
+        }),
+        React.createElement(
+            'span',
+            {
+                style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 7,
+                    minWidth: 0,
+                    flex: 1,
+                    padding: collapsed ? 1 : '5px 7px',
+                    transition: 'padding ' + GLIDE,
+                },
+            },
+            // Photo frame: a white well, so the face reads as an ID photo
+            // rather than a sprite dropped on the rail.
+            props.avatar ? React.createElement('span', {
+                style: {
+                    width: 30,
+                    height: 30,
+                    flexShrink: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: S.cssVar('sidebar-card-well', '#ffffff'),
+                    border: '1px solid ' + CARD_EDGE,
+                    borderRadius: 4,
+                    boxShadow: 'inset 1px 1px 0 ' + S.cssVar('sidebar-card-well-inset', '#e8edf8'),
+                },
+            }, props.avatar) : null,
+            React.createElement(
+                'span',
+                {
+                    style: {
+                        minWidth: 0,
+                        flex: 1,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 1,
+                        opacity: collapsed ? 0 : 1,
+                        transition: 'opacity ' + GLIDE,
+                    },
+                },
+                React.createElement('span', { style: Object.assign({ fontSize: S.fs.sub, fontWeight: 'bold' }, ellipsis) }, props.name),
+                props.role ? React.createElement('span', {
+                    style: Object.assign({
+                        marginTop: 1,
+                        alignSelf: 'flex-start',
+                        maxWidth: '100%',
+                        fontSize: 8.5,
+                        fontWeight: 'bold',
+                        letterSpacing: 0.3,
+                        textTransform: 'uppercase',
+                        padding: '0 4px',
+                        borderRadius: S.cssVar('radius-chip', '3px'),
+                        background: S.cssVar('sidebar-card-role-bg', '#c9d6f2'),
+                        border: '1px solid ' + S.cssVar('sidebar-card-role-border', '#8f9dc4'),
+                        color: S.cssVar('sidebar-card-role-color', '#26365f'),
+                    }, ellipsis),
+                }, props.role) : null,
+            ),
+            props.icon ? React.createElement('span', {
+                'aria-hidden': true,
+                style: {
+                    display: 'flex',
+                    flexShrink: 0,
+                    fontSize: 11,
+                    color: lit ? S.cssVar('sidebar-card-icon-hover', '#003080') : CARD_EDGE,
+                    opacity: collapsed ? 0 : 1,
+                    transition: 'opacity ' + GLIDE,
+                },
+            }, props.icon) : null,
+        ),
+    );
+}
+
+/**
+ * The rail's one solid action, for the `top` slot — erp's Quick Scan button,
+ * which sku carried a copy of: full width, filled blue, an icon and a caps
+ * label. One layout in both states: on the rail the label slides to zero width
+ * (gliding with the rows) rather than mounting into 44px, and the label becomes
+ * the title. `children` is the label, `icon` a slot. Other props (title,
+ * data-*, onMouseEnter for a prefetch) pass to the <button>.
+ */
+function SidebarAction(props) {
+    const hoverState = React.useState(false);
+    const lit = hoverState[0] || !!props.active;
+    const collapsed = !!props.collapsed;
+    const rest = Object.assign({}, props);
+    ['icon', 'children', 'collapsed', 'active', 'style', 'className'].forEach((k) => { delete rest[k]; });
+
+    return React.createElement(
+        'button',
+        Object.assign({
+            type: 'button',
+            title: collapsed && typeof props.children === 'string' ? props.children : undefined,
+            'aria-current': props.active ? 'page' : undefined,
+        }, rest, {
+            className: 'terras-btn' + (props.className ? ' ' + props.className : ''),
+            onMouseEnter: (e) => { hoverState[1](true); if (props.onMouseEnter) props.onMouseEnter(e); },
+            onMouseLeave: (e) => { hoverState[1](false); if (props.onMouseLeave) props.onMouseLeave(e); },
+            style: Object.assign({
+                width: '100%',
+                padding: '6px 0',
+                borderRadius: S.cssVar('radius-btn', '3px'),
+                background: lit
+                    ? S.cssVar('sidebar-action-bg-hover', '#2a6ce4')
+                    : S.cssVar('sidebar-action-bg', '#1a5cd4'),
+                border: '1px solid ' + S.cssVar('sidebar-action-border', '#003088'),
+                color: S.cssVar('on-solid', '#ffffff'),
+                fontFamily: S.font,
+                fontSize: S.fs.base,
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                letterSpacing: '0.5px',
+                textTransform: 'uppercase',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+            }, props.style),
+        }),
+        props.icon || null,
+        React.createElement('span', {
+            style: {
+                display: 'inline-block',
+                maxWidth: collapsed ? 0 : 120,
+                opacity: collapsed ? 0 : 1,
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                verticalAlign: 'bottom',
+                marginLeft: collapsed || !props.icon ? 0 : 6,
+                transition: 'max-width ' + GLIDE + ', opacity ' + GLIDE + ', margin-left ' + GLIDE,
+            },
+        }, props.children),
+    );
+}
+
+Sidebar.IdentityCard = IdentityCard;
+Sidebar.SidebarAction = SidebarAction;
+
 module.exports = Sidebar;
 module.exports.Sidebar = Sidebar;
+module.exports.IdentityCard = IdentityCard;
+module.exports.SidebarAction = SidebarAction;
