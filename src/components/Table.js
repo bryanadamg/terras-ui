@@ -215,6 +215,16 @@ function useColumnWidths(defaults) {
 
     const reset = function () { setWidths(null); };
 
+    // Showing or hiding a column (the app's column picker) dispatches
+    // `terras-columns-change` on the table: dragged widths were measured for the
+    // old set of columns — a hidden one froze at 0 — so drop back to the
+    // table's own layout. Listened for on the document so a remounted <table> needs no re-binding.
+    React.useEffect(function () {
+        const onChange = function (e) { if (e.target === ref.current) setWidths(null); };
+        document.addEventListener('terras-columns-change', onChange);
+        return function () { document.removeEventListener('terras-columns-change', onChange); };
+    }, []);
+
     // The header row the borders are measured from: the LAST one, so a band row
     // over grouped columns doesn't block resizing the leaf columns under it.
     // Null for a shape with no one-to-one border per column — a spanned leaf

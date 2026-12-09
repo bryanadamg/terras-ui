@@ -49,7 +49,8 @@ export interface ColumnWidths {
 /**
  * Draggable column borders for a `<table>` you render yourself. `defaults` is
  * only needed by a grid that hand-writes its column widths — what the columns
- * render as before the first drag.
+ * render as before the first drag. Dispatch a bubbling `terras-columns-change`
+ * event on the table after showing or hiding a column: dragged widths are reset.
  */
 export declare function useColumnWidths(defaults?: (number | string)[]): ColumnWidths;
 
