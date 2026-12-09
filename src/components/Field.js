@@ -15,32 +15,45 @@
 const React = require('react');
 const S = require('./styles');
 
+// Input / Select / Textarea forward their ref to the element, so a form library
+// (react-hook-form's `register`) or a focus call can reach the native control.
+const cls = (props) => 'terras-field' + (props.className ? ' ' + props.className : '');
+const strip = (props, keys) => { const rest = Object.assign({}, props); keys.forEach((k) => { delete rest[k]; }); return rest; };
+
 /** @param {{ style?: object, className?: string }} props — rest passes through. */
-function Input(props) {
-    const rest = Object.assign({}, props);
-    delete rest.style; delete rest.className;
+const Input = React.forwardRef(function Input(props, ref) {
     return React.createElement('input', Object.assign({
-        className: 'terras-field' + (props.className ? ' ' + props.className : ''),
+        className: cls(props),
         style: S.field(props.style),
-    }, rest));
-}
+    }, strip(props, ['style', 'className']), { ref: ref }));
+});
 
 /**
  * Select is 22px, not the input's 20px: the native dropdown arrow needs the
  * extra 2px or it clips on Windows.
  */
-function Select(props) {
-    const rest = Object.assign({}, props);
-    delete rest.style; delete rest.className; delete rest.children;
+const Select = React.forwardRef(function Select(props, ref) {
     return React.createElement(
         'select',
         Object.assign({
-            className: 'terras-field' + (props.className ? ' ' + props.className : ''),
+            className: cls(props),
             style: S.field(Object.assign({ height: 22, padding: '1px 4px' }, props.style)),
-        }, rest),
+        }, strip(props, ['style', 'className', 'children']), { ref: ref }),
         props.children,
     );
-}
+});
+
+/**
+ * Multi-line field: the same recessed face, grown to its rows and resizable
+ * only downward — erp's `xpInput({ height: 'auto', padding: '4px 6px',
+ * resize: 'vertical' })`, written out at each of its notes fields.
+ */
+const Textarea = React.forwardRef(function Textarea(props, ref) {
+    return React.createElement('textarea', Object.assign({
+        className: cls(props),
+        style: S.field(Object.assign({ height: 'auto', padding: '4px 6px', resize: 'vertical' }, props.style)),
+    }, strip(props, ['style', 'className']), { ref: ref }));
+});
 
 function Label(props) {
     return React.createElement(
@@ -70,10 +83,12 @@ function Label(props) {
  *   icon?: React.ReactNode,   // any ReactNode; omit for no icon
  *   width?: number,           // fixed width, or the MAX width when `grow`
  *   grow?: boolean,
- *   style?: object,
- * }} props
+ *   style?: object,           // the wrapper's box
+ * }} props — any other attribute (id, name, aria-label, onKeyDown, data-*) and
+ *            the ref go to the <input>, so a label or a scanner can target it.
  */
-function SearchField(props) {
+const SEARCH_OWN = ['value', 'onChange', 'placeholder', 'icon', 'width', 'grow', 'style', 'title', 'autoFocus'];
+const SearchField = React.forwardRef(function SearchField(props, ref) {
     const width = props.width === undefined ? 200 : props.width;
     const grow = !!props.grow;
     const hasIcon = props.icon !== undefined && props.icon !== null;
@@ -100,15 +115,15 @@ function SearchField(props) {
                 props.icon,
             )
             : null,
-        React.createElement(Input, {
-            type: 'text',
+        React.createElement(Input, Object.assign({ type: 'text' }, strip(props, SEARCH_OWN), {
+            ref: ref,
             value: props.value,
             onChange: function (e) { props.onChange(e.target.value); },
             placeholder: props.placeholder === undefined ? 'Search...' : props.placeholder,
             title: props.title,
             autoFocus: props.autoFocus,
             style: { width: '100%', padding: '1px ' + (props.value ? 20 : 6) + 'px 1px ' + (hasIcon ? 20 : 6) + 'px' },
-        }),
+        })),
         props.value
             ? React.createElement(
                 'button',
@@ -127,7 +142,7 @@ function SearchField(props) {
             )
             : null,
     );
-}
+});
 
 /**
  * Form field label: bold, with an optional right-hand adornment and a muted
@@ -191,6 +206,7 @@ function FormError(props) {
 module.exports = {
     Input: Input,
     Select: Select,
+    Textarea: Textarea,
     Label: Label,
     SearchField: SearchField,
     FieldLabel: FieldLabel,
