@@ -44,6 +44,7 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 | `components/Field` | `Input`, `Select`, `Label`, `SearchField` — recessed field chrome; `FieldLabel` (bold form label + optional hint) and `FormError` (the submit-rejected banner) |
 | `components/Combobox` | Type-to-search single select — trigger with a ▼ well, portaled popup with its own search box |
 | `components/Chip` | Status chip over the five shared status families |
+| `components/CodeChip` | A document or item code — unboxed monospace, `tier` 1 (this row's own code: bold) or 2 (a code pointing elsewhere: muted, smaller), `link` for one that jumps somewhere (pale blue badge). A clipped code pops out whole on hover. Never a status — that's `Chip` |
 | `components/ToggleChip` | Pressed/unpressed chip, tones `blue` / `green` / `red` / `amber` |
 | `components/FilterChipBar` | Segmented "pick one (or many) of these" filter row |
 | `components/SegmentedBar` | Its stateless sibling — a flush group of plain actions |

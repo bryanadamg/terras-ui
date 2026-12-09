@@ -90,6 +90,19 @@
   --terras-chip-green-solid-bg: var(--terras-status-green); --terras-chip-green-solid-border: #1a5e1a; --terras-chip-green-solid-text: #ffffff;
   --terras-chip-red-solid-bg: var(--terras-status-red);   --terras-chip-red-solid-border: #800000;   --terras-chip-red-solid-text: #ffffff;
 
+  /* Codes (CodeChip, erp xpTheme.tsx) — identifiers are unboxed text, not
+     chips: the row's own code in near-black (accent: navy), a code pointing
+     elsewhere in muted grey, a code that jumps somewhere as a pale blue badge.
+     A clipped code pops out whole on the cream of a classic tooltip. */
+  --terras-code-text: #000000;
+  --terras-code-accent-text: #000055;
+  --terras-code-ref-text: #666666;
+  --terras-code-link-text: #0058e6;
+  --terras-code-link-bg: #e8f0fe;
+  --terras-code-link-border: #b0c8f8;
+  --terras-code-pop-bg: #ffffe1;
+  --terras-code-pop-border: #000000;
+
   /* Progress-bar fills, one pair per status family (erp xpTheme.tsx
      PROGRESS_FILL_DK / _LT). The light half is ONLY the second stripe of the
      hatched fill — a bar is never painted in it alone, which is why these are
