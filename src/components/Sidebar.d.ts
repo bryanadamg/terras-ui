@@ -87,10 +87,24 @@ export interface IdentityCardProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
  *  hover glimmer. Other props go to the <button>. */
 declare function IdentityCard(props: IdentityCardProps): ReactElement;
 
-declare function Sidebar(props: SidebarProps): ReactElement;
-declare namespace Sidebar {
-  export { IdentityCard };
+export interface SidebarActionProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** The label, set in caps; a string also becomes the title on the rail. */
+  children?: ReactNode;
+  /** A slot — erp: bi-qr-code-scan, sku: lucide ScanLine. */
+  icon?: ReactNode;
+  /** Pass the `top` slot's `collapsed`: the label slides away on the rail. */
+  collapsed?: boolean;
+  /** Its page is current — lit, `aria-current="page"`. */
+  active?: boolean;
 }
 
-export { Sidebar, IdentityCard };
+/** The rail's one solid action for Sidebar's `top` slot — erp's Quick Scan. */
+declare function SidebarAction(props: SidebarActionProps): ReactElement;
+
+declare function Sidebar(props: SidebarProps): ReactElement;
+declare namespace Sidebar {
+  export { IdentityCard, SidebarAction };
+}
+
+export { Sidebar, IdentityCard, SidebarAction };
 export default Sidebar;

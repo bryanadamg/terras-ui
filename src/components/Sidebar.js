@@ -788,8 +788,73 @@ function IdentityCard(props) {
     );
 }
 
+/**
+ * The rail's one solid action, for the `top` slot — erp's Quick Scan button,
+ * which sku carried a copy of: full width, filled blue, an icon and a caps
+ * label. One layout in both states: on the rail the label slides to zero width
+ * (gliding with the rows) rather than mounting into 44px, and the label becomes
+ * the title. `children` is the label, `icon` a slot. Other props (title,
+ * data-*, onMouseEnter for a prefetch) pass to the <button>.
+ */
+function SidebarAction(props) {
+    const hoverState = React.useState(false);
+    const lit = hoverState[0] || !!props.active;
+    const collapsed = !!props.collapsed;
+    const rest = Object.assign({}, props);
+    ['icon', 'children', 'collapsed', 'active', 'style', 'className'].forEach((k) => { delete rest[k]; });
+
+    return React.createElement(
+        'button',
+        Object.assign({
+            type: 'button',
+            title: collapsed && typeof props.children === 'string' ? props.children : undefined,
+            'aria-current': props.active ? 'page' : undefined,
+        }, rest, {
+            className: 'terras-btn' + (props.className ? ' ' + props.className : ''),
+            onMouseEnter: (e) => { hoverState[1](true); if (props.onMouseEnter) props.onMouseEnter(e); },
+            onMouseLeave: (e) => { hoverState[1](false); if (props.onMouseLeave) props.onMouseLeave(e); },
+            style: Object.assign({
+                width: '100%',
+                padding: '6px 0',
+                borderRadius: S.cssVar('radius-btn', '3px'),
+                background: lit
+                    ? S.cssVar('sidebar-action-bg-hover', '#2a6ce4')
+                    : S.cssVar('sidebar-action-bg', '#1a5cd4'),
+                border: '1px solid ' + S.cssVar('sidebar-action-border', '#003088'),
+                color: S.cssVar('on-solid', '#ffffff'),
+                fontFamily: S.font,
+                fontSize: S.fs.base,
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                letterSpacing: '0.5px',
+                textTransform: 'uppercase',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+            }, props.style),
+        }),
+        props.icon || null,
+        React.createElement('span', {
+            style: {
+                display: 'inline-block',
+                maxWidth: collapsed ? 0 : 120,
+                opacity: collapsed ? 0 : 1,
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                verticalAlign: 'bottom',
+                marginLeft: collapsed || !props.icon ? 0 : 6,
+                transition: 'max-width ' + GLIDE + ', opacity ' + GLIDE + ', margin-left ' + GLIDE,
+            },
+        }, props.children),
+    );
+}
+
 Sidebar.IdentityCard = IdentityCard;
+Sidebar.SidebarAction = SidebarAction;
 
 module.exports = Sidebar;
 module.exports.Sidebar = Sidebar;
 module.exports.IdentityCard = IdentityCard;
+module.exports.SidebarAction = SidebarAction;

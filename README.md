@@ -16,7 +16,7 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 | --- | --- |
 | `components/AppFrame` | erp's inset desktop shell — the `Sidebar` (its props as `sidebar`) and the page as two cards on a darker desk, the rail card sized from the Sidebar's drawn width and grown toward an approaching cursor. Children fill the page card |
 | `components/AppHeader` | Full-bleed blue top band — page name + global actions |
-| `components/Sidebar` | Nav rail: brand block, flat items and/or gradient sections, footer — collapses to an icon rail. `IdentityCard` is the account card for its `footer` |
+| `components/Sidebar` | Nav rail: brand block, flat items and/or gradient sections, footer — collapses to an icon rail. `IdentityCard` is the account card for its `footer`, `SidebarAction` the solid action (Quick Scan) for its `top` |
 | `components/Window` | The view frame — under classic a card like `Modal` (one 1px edge, soft lift) around Porcelain list chrome (flat warm toolbar, body and status bar); the 2px bevel elsewhere — + `.TitleBar` / `.Toolbar` / `.Separator` / `.Count` / `.Body` / `.StatusBar` |
 | `components/Modal` | The page's chrome one layer up — under classic, `Window`'s flat accent title bar framed like the page card (one 1px edge, soft shadow) on the Sapphire Frost near-white: backdrop, title bar with close box, footer actions. `modeless` drops the backdrop and makes the panel draggable |
 | `components/ConfirmModal` | Confirm/cancel dialog — a `Modal` + `Button` composition, `tone` picks the confirm button (`warning` maps to the plain face). `ConfirmProvider` + `useConfirm` make it awaitable in place of `window.confirm`, asking twice before a delete |
@@ -502,6 +502,12 @@ const [collapsed, setCollapsed] = useState(false)
   )}
 />
 ```
+
+`SidebarAction` (same entry) is the rail's one solid action for the `top`
+slot — erp's Quick Scan: full width, filled blue (`--terras-sidebar-action-*`),
+an icon slot and a caps label that slides away on the rail, where it becomes the
+title: `top={({ collapsed }) => <SidebarAction collapsed={collapsed} icon={…}
+onClick={…}>Quick Scan</SidebarAction>}`.
 
 `IdentityCard` (from the same entry) is erp's ID card, the account card all
 three apps draw there: a light top-lit face, a coloured spine, the avatar (24px)

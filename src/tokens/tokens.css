@@ -377,6 +377,11 @@
   --terras-sidebar-card-role-border: #8f9dc4;
   --terras-sidebar-card-role-color: #26365f;
   --terras-sidebar-card-icon-hover: #003080;
+  /* The rail's one solid action (SidebarAction — erp's Quick Scan): the floor's
+     way in, so it is the only filled-blue control on the near-white rail. */
+  --terras-sidebar-action-bg: #1a5cd4;
+  --terras-sidebar-action-bg-hover: #2a6ce4;
+  --terras-sidebar-action-border: #003088;
 
   /* Inset app shell (AppFrame) — erp globals.css "Inset shell": the rail and
      the page are two cards on a darker desk, a gap around and between them.
