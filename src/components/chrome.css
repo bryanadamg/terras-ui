@@ -274,6 +274,16 @@
 .terras-mrow-act:active { background: var(--terras-sidebar-hover-bg, #e1e8f6) !important; }
 .terras-mrow-act:focus-visible { outline: 2px solid var(--terras-accent, #1f4fd1); outline-offset: -2px; }
 
+/* ── Bottom sheet (BottomSheet) ──────────────────────────────────────────────
+   Slides up from the bottom edge over a fading scrim; still under reduced motion. */
+@keyframes terras-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes terras-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+.terras-sheet { animation: terras-sheet-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+.terras-sheet-scrim { animation: terras-scrim-in 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .terras-sheet, .terras-sheet-scrim { animation: none; }
+}
+
 /* Number input with the native spinner suppressed (erp globals.css
    `.xp-nospin`). The spinner is ~16px of chrome inside the field, which on a
    dense grid row is a third of the box: a 46px qty input had 16px left for
