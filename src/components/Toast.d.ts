@@ -21,13 +21,20 @@ export interface ProgressToastHandle {
   dismiss: () => void;
 }
 
+export interface ToastOptions {
+  /** A second, quieter line under the message — "Order Rp 4.250.000 · next visit in 2 weeks". */
+  detail?: ReactNode;
+  /** One text button ("Undo", "View", "Retry"); clicking it runs `onClick`, then dismisses the toast. */
+  action?: { label: ReactNode; onClick: () => void };
+}
+
 export interface ToastContextValue {
   /** Defaults to green. Returns the new toast's id. */
-  show: (message: ReactNode, tone?: ToastTone) => number;
-  success: (message: ReactNode) => number;
-  error: (message: ReactNode) => number;
-  warn: (message: ReactNode) => number;
-  info: (message: ReactNode) => number;
+  show: (message: ReactNode, tone?: ToastTone, options?: ToastOptions) => number;
+  success: (message: ReactNode, options?: ToastOptions) => number;
+  error: (message: ReactNode, options?: ToastOptions) => number;
+  warn: (message: ReactNode, options?: ToastOptions) => number;
+  info: (message: ReactNode, options?: ToastOptions) => number;
   progress: (message: ReactNode, detail?: string) => ProgressToastHandle;
   dismiss: (id: number) => void;
 }

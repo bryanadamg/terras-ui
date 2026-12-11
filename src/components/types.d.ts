@@ -44,7 +44,7 @@ export interface SidebarSectionSpec {
 export type ShellTone = 'blue' | 'red' | 'amber' | 'green' | 'grey';
 
 export type ButtonTone = 'default' | 'primary' | 'success' | 'danger';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'touch';
 
 export type ChipFamily = 'gray' | 'amber' | 'blue' | 'green' | 'red';
 
@@ -64,7 +64,7 @@ export interface FilterChipOption {
   value: string;
   /** Defaults to `value`. */
   label?: ReactNode;
-  /** Renders a tally after the label — "PENDING (4)". */
+  /** Renders a muted tally after the label — "PENDING 4". */
   count?: number;
   /** Selected fill when the value carries its own semantics (In=green, Out=red). */
   tone?: ToggleTone;

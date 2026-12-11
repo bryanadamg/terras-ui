@@ -41,7 +41,7 @@ const rowStyle = (style) => Object.assign({
  *   options: Array<string | {
  *     value: string,
  *     label?: React.ReactNode,
- *     count?: number,      // renders "PENDING (4)"
+ *     count?: number,      // renders "PENDING 4", the 4 muted
  *     tone?: 'blue'|'green'|'red'|'amber',  // when the value carries its own
  *                                           // semantics (In=green, Out=red)
  *     title?: string,
@@ -86,8 +86,10 @@ function FilterChipBar(props) {
                     ? null
                     : React.createElement(
                         'span',
-                        { style: { opacity: 0.75, fontWeight: 'normal', marginLeft: 4 } },
-                        '(' + o.count + ')',
+                        // A muted figure, not "(4)": the brackets were noise
+                        // once the group read as one control.
+                        { style: { opacity: 0.7, fontWeight: 'normal', marginLeft: 4 } },
+                        o.count,
                     ),
             );
         }),

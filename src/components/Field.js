@@ -96,6 +96,9 @@ const SearchField = React.forwardRef(function SearchField(props, ref) {
     return React.createElement(
         'div',
         {
+            // Hook for chrome.css's `.terras-touch` sizing, which has to move the
+            // icon and clear button along with the taller input.
+            className: 'terras-search',
             style: Object.assign(
                 { position: 'relative', display: 'inline-flex', alignItems: 'center', flexShrink: 0 },
                 grow ? { flex: '1 1 ' + Math.min(width, 160) + 'px', maxWidth: width } : { width: width },
