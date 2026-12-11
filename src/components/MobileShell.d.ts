@@ -36,6 +36,8 @@ export interface MobileShellProps extends HTMLAttributes<HTMLDivElement> {
   menuIcon?: ReactNode;
   /** The scrolling page area. */
   bodyStyle?: CSSProperties;
+  /** The current screen (route, record id). When it changes the page starts at the top and eases in. */
+  pageKey?: string | number;
 }
 
 /** Phone shell: header slot, scrolling page, sidebar-palette tab bar, optional menu sheet. */

@@ -91,7 +91,7 @@ function MenuRow(props) {
 
 function MobileShell(props) {
     const rest = Object.assign({}, props);
-    ['header', 'children', 'actions', 'tabs', 'menu', 'menuOpen', 'onMenuOpenChange', 'menuLabel', 'menuIcon', 'bodyStyle', 'style']
+    ['header', 'children', 'actions', 'tabs', 'menu', 'menuOpen', 'onMenuOpenChange', 'menuLabel', 'menuIcon', 'bodyStyle', 'pageKey', 'style']
         .forEach((k) => { delete rest[k]; });
 
     const tabs = props.tabs || [];
@@ -146,8 +146,15 @@ function MobileShell(props) {
     // survives a look at the menu. It is the scroller's SIBLING in a
     // non-scrolling frame: inside the scroller it would scroll away with the
     // page and open above the visible area on a scrolled-down page.
-    h('div', { style: { position: 'relative', flex: 1, minHeight: 0 } },
+    //
+    // `pageKey` (the route, a customer id) remounts the scroller when it
+    // changes: the new screen starts at the top instead of at the old one's
+    // scroll offset, and eases in. The frame wears the scroller's ground so
+    // the fade reads as content arriving, not the page flashing.
+    h('div', { style: { position: 'relative', flex: 1, minHeight: 0, background: S.cssVar('mobile-ground', 'transparent') } },
         h('div', {
+            key: props.pageKey,
+            className: props.pageKey === undefined ? undefined : 'terras-page-in',
             style: Object.assign({
                 height: '100%', overflowY: 'auto', overflowX: 'hidden', boxSizing: 'border-box',
                 background: S.cssVar('mobile-ground', 'transparent'),
