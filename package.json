@@ -47,6 +47,7 @@
     "./components/LoginScreen": { "types": "./src/components/LoginScreen.d.ts", "default": "./src/components/LoginScreen.js" },
     "./components/LogoutButton": { "types": "./src/components/LogoutButton.d.ts", "default": "./src/components/LogoutButton.js" },
     "./components/MobileShell": { "types": "./src/components/MobileShell.d.ts", "default": "./src/components/MobileShell.js" },
+    "./components/StatTile": { "types": "./src/components/StatTile.d.ts", "default": "./src/components/StatTile.js" },
     "./components/MobileList": { "types": "./src/components/MobileList.d.ts", "default": "./src/components/MobileList.js" },
     "./components/MobileHeader": { "types": "./src/components/MobileHeader.d.ts", "default": "./src/components/MobileHeader.js" },
     "./components/MasterDetail": { "types": "./src/components/MasterDetail.d.ts", "default": "./src/components/MasterDetail.js" },
