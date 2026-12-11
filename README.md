@@ -656,7 +656,7 @@ system face (Tahoma ships on neither iOS nor Android), the type scale a step
 up, inputs and selects at 44px with 16px text (smaller makes iOS Safari zoom
 the page on focus), toggle chips at 40px, and stretched filter bars
 (`style={{ width: '100%' }}`). Buttons take `size="touch"` (48px) so a title-bar
-action can stay `sm`. Colours are the `--terras-mobile-*` tokens, classic only.
+action can stay `sm`. Colours are the `--terras-mobile-*` tokens.
 
 erp's own mobile kit (`components/mobile/mobileTheme.tsx`) predates this; its
 pieces map over as `MobilePanel` → `MobileCaption` + `MobileList` (or `Window`

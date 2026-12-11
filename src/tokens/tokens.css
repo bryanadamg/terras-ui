@@ -445,7 +445,7 @@
      flat accent band per screen, white cards with the form-section edge on a
      cool ground, a light tab bar. The system face on purpose: Tahoma ships on
      neither iOS nor Android, so the classic stack lands on Arial there anyway.
-     Classic only; the components fall back to these literals elsewhere. */
+     The components carry the same values as fallbacks. */
   --terras-mobile-ground: #f2f5fb;
   --terras-mobile-card-bg: #ffffff;
   --terras-mobile-card-border: var(--terras-form-section-border);
