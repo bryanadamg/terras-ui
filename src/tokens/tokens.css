@@ -441,6 +441,22 @@
   --terras-shell-motion-open: 320ms cubic-bezier(0.25, 1.3, 0.4, 1);
   --terras-shell-motion-close: 240ms cubic-bezier(0.6, 0, 0.4, 1);
 
+  /* Phone (Sapphire Frost carried to MobileShell and the Mobile* parts): one
+     flat accent band per screen, white cards with the form-section edge on a
+     cool ground, a light tab bar. The system face on purpose: Tahoma ships on
+     neither iOS nor Android, so the classic stack lands on Arial there anyway.
+     Classic only; the components fall back to these literals elsewhere. */
+  --terras-mobile-ground: #f2f5fb;
+  --terras-mobile-card-bg: #ffffff;
+  --terras-mobile-card-border: var(--terras-form-section-border);
+  --terras-mobile-card-shadow: 0 1px 3px rgba(15, 28, 63, 0.06);
+  --terras-mobile-row-rule: #eef1f6;
+  --terras-mobile-text: #0f1c3f;
+  --terras-mobile-text-2: #4b5568;
+  --terras-mobile-text-3: #6b7486;
+  --terras-mobile-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --terras-mobile-header-dots: var(--terras-modal-title-dots);
+
   /* ── Interactive chrome (erp xpTheme.tsx xpBtn / xpInput / BTN_TONES) ────────
      The XP button face is a top-light gradient with a two-tone 1px border
      (light top/left, dark bottom/right) — that bevel is the whole classic
