@@ -161,6 +161,26 @@
 }
 .terras-toast-fill { transition: width 200ms ease-out; }
 
+/* Phone (the same 767px line as useIsMobile): the stack spans the screen just
+   above MobileShell's action bar and tab bar (it publishes their height as
+   --terras-toast-bottom), in the phone's type. The face is inline, hence
+   !important. Without a MobileShell it sits above the home indicator. */
+@media (max-width: 767px) {
+  .terras-toast-viewport {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: calc(var(--terras-toast-bottom, env(safe-area-inset-bottom, 0px)) + 12px);
+  }
+  .terras-toast {
+    font-family: var(--terras-mobile-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif) !important;
+    font-size: 14px !important;
+    padding: 12px 10px 12px 15px !important;
+    border-radius: 12px !important;
+  }
+  .terras-toast button { min-height: 32px; }
+}
+
 @keyframes terras-toast-in {
   from {
     opacity: 0;

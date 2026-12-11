@@ -115,6 +115,18 @@ function MobileShell(props) {
         });
     }
 
+    // Toasts live outside the shell (ToastProvider wraps the app), so the shell
+    // publishes how much of the screen's bottom its action bar and tab bar take,
+    // and chrome.css lifts a phone's toasts above them. Re-measured every
+    // render: the action bar comes and goes with the screen and the menu.
+    const actionsRef = React.useRef(null);
+    const navRef = React.useRef(null);
+    React.useEffect(() => {
+        const px = (actionsRef.current ? actionsRef.current.offsetHeight : 0) + (navRef.current ? navRef.current.offsetHeight : 0);
+        document.documentElement.style.setProperty('--terras-toast-bottom', px + 'px');
+    });
+    React.useEffect(() => () => document.documentElement.style.removeProperty('--terras-toast-bottom'), []);
+
     const sheet = open && h('nav', {
         'aria-label': 'Menu',
         // Above the page's sticky table headers, which stack their own.
@@ -164,12 +176,14 @@ function MobileShell(props) {
     // The screen's main action(s), pinned above the tabs so they never scroll
     // away. Hidden under the menu, which is not the page they act on.
     props.actions && !open ? h('div', {
+        ref: actionsRef,
         style: {
             display: 'flex', gap: 10, flexShrink: 0, padding: '10px 14px',
             background: S.cssVar('mobile-card-bg', '#ffffff'), borderTop: '1px solid ' + EDGE,
         },
     }, props.actions) : null,
     h('nav', {
+        ref: navRef,
         'aria-label': 'Primary',
         style: {
             display: 'flex', flexShrink: 0, background: BG, borderTop: '1px solid ' + EDGE,
