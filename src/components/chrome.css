@@ -242,21 +242,29 @@
   box-shadow: inset 0 0 0 1px var(--terras-win-highlight, #316ac5);
 }
 /* ── Touch sizing ────────────────────────────────────────────────────────────
-   Finger-sized controls for a phone screen (erp globals.css `.mobile-field` /
-   `.mobile-seg`). Opt-in: put `.terras-touch` on the screen, or on one toolbar,
-   and the inputs, selects, SearchFields and FilterChipBars inside grow to a
-   ~32px hit box. Only the size changes; faces, borders and colours stay the
-   components' own, so a phone screen reads as the same product. !important
-   because what it overrides is inline. Buttons take `size="touch"` instead, so
-   a title-bar action can stay small inside a touch screen. Stretch a filter bar
-   across the row with `style={{ width: '100%' }}`; its chips share the width. */
+   Finger-sized controls for a phone screen (grown from erp globals.css
+   `.mobile-field` / `.mobile-seg`). Opt-in: put `.terras-touch` on the screen
+   (MobileShell's `className`), or on one toolbar. Inside it the classic face
+   becomes the phone's system face (Tahoma ships on neither iOS nor Android),
+   inputs and selects grow to a 44px hit box with 16px text (smaller text makes
+   iOS Safari zoom the page on focus), and toggle chips to 40px. Faces, borders
+   and colours stay the components' own. !important because what it overrides
+   is inline. Buttons take `size="touch"` instead, so a title-bar action can stay
+   small. Stretch a filter bar across the row with `style={{ width: '100%' }}`;
+   its chips share the width. */
+.terras-touch {
+  --terras-font-classic: var(--terras-mobile-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  --terras-font-data: var(--terras-mobile-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
 .terras-touch input.terras-field,
-.terras-touch select.terras-field { height: 32px !important; font-size: 13px !important; }
-.terras-touch .terras-search > .terras-field { padding: 4px 28px 4px 8px !important; }
-.terras-touch .terras-search > span + .terras-field { padding-left: 28px !important; }
-.terras-touch .terras-search > span { left: 8px !important; font-size: 13px !important; }
-.terras-touch .terras-search > button { right: 6px !important; font-size: 15px !important; }
-.terras-touch .terras-toggle { padding: 7px 6px !important; font-size: 12px !important; }
+.terras-touch select.terras-field { height: 44px !important; font-size: 16px !important; border-radius: 8px !important; }
+.terras-touch textarea.terras-field { font-size: 16px !important; padding: 10px 12px !important; border-radius: 8px !important; }
+.terras-touch input.terras-field { padding: 0 12px !important; }
+.terras-touch .terras-search > .terras-field { padding: 0 36px 0 12px !important; }
+.terras-touch .terras-search > span + .terras-field { padding-left: 36px !important; }
+.terras-touch .terras-search > span { left: 12px !important; font-size: 16px !important; }
+.terras-touch .terras-search > button { right: 10px !important; font-size: 20px !important; }
+.terras-touch .terras-toggle { min-height: 40px !important; padding: 0 10px !important; font-size: 14px !important; }
 .terras-touch [role='group'] > .terras-toggle { flex: 1 1 0; min-width: 0; }
 
 /* Number input with the native spinner suppressed (erp globals.css

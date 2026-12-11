@@ -18,9 +18,10 @@ const SIZES = {
     sm: { fontSize: S.fs.base, padding: '1px 8px', minHeight: 18 },
     md: { fontSize: S.fs.base, padding: '2px 10px', minHeight: 22 },
     lg: { fontSize: S.fs.title, padding: '4px 14px', minHeight: 26 },
-    // Finger-sized, for a phone screen (erp's mobile `MobileButton`): the same
-    // four faces, only the hit box grows. An action in a title bar stays `sm`.
-    touch: { fontSize: S.fs.title, padding: '7px 12px', minHeight: 32 },
+    // Finger-sized, for a phone screen: the same four faces, a 48px hit box
+    // (Android's minimum; Apple's is 44) and the card's 8px corner. 16px text,
+    // the size the phone's input type steps to. An action in a title bar stays `sm`.
+    touch: { fontSize: '16px', padding: '0 18px', minHeight: 48, borderRadius: S.cssVar('radius', '8px') },
 };
 
 /**
