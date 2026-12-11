@@ -15,6 +15,7 @@
 
 const React = require('react');
 const S = require('./styles');
+const drag = require('./drag');
 
 const h = React.createElement;
 
@@ -91,7 +92,7 @@ function MenuRow(props) {
 
 function MobileShell(props) {
     const rest = Object.assign({}, props);
-    ['header', 'children', 'actions', 'tabs', 'menu', 'menuOpen', 'onMenuOpenChange', 'menuLabel', 'menuIcon', 'bodyStyle', 'pageKey', 'style']
+    ['header', 'children', 'actions', 'tabs', 'menu', 'menuOpen', 'onMenuOpenChange', 'menuLabel', 'menuIcon', 'bodyStyle', 'pageKey', 'onRefresh', 'style']
         .forEach((k) => { delete rest[k]; });
 
     const tabs = props.tabs || [];
@@ -126,6 +127,69 @@ function MobileShell(props) {
         document.documentElement.style.setProperty('--terras-toast-bottom', px + 'px');
     });
     React.useEffect(() => () => document.documentElement.style.removeProperty('--terras-toast-bottom'), []);
+
+    // Pull to refresh (with `onRefresh`): pulled down from the top of the page,
+    // a spinner follows at half the finger's travel; past 64px it ticks and,
+    // let go, runs onRefresh and spins until its promise settles. Touch events,
+    // not pointer ones: the browser owns a scroller's pan, and only a non-passive
+    // touchmove can take the overscroll back. Painted straight onto the node.
+    const scrollerRef = React.useRef(null);
+    const ptrRef = React.useRef(null);
+    const refreshRef = React.useRef(props.onRefresh);
+    refreshRef.current = props.onRefresh;
+    const canRefresh = !!props.onRefresh;
+    React.useEffect(() => {
+        const sc = scrollerRef.current;
+        const ind = ptrRef.current;
+        if (!canRefresh || !sc || !ind) return undefined;
+        const TH = 64;
+        let y0 = null;
+        let pull = 0;
+        let busy = false;
+        const paint = (p, settle) => {
+            ind.style.transition = settle ? 'transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 220ms ease-out' : 'none';
+            ind.style.transform = 'translate(-50%, ' + (p - 44) + 'px)';
+            ind.style.opacity = String(Math.min(1, p / TH));
+            ind.firstChild.style.transform = 'rotate(' + p * 4 + 'deg)';
+        };
+        const start = (e) => {
+            y0 = !busy && sc.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null;
+            pull = 0;
+        };
+        const move = (e) => {
+            if (y0 === null) return;
+            if (sc.scrollTop > 0) { y0 = null; return; }
+            const dy = e.touches[0].clientY - y0;
+            if (dy <= 0) { if (pull) { pull = 0; paint(0); } return; }
+            e.preventDefault();
+            const p = Math.min(96, dy / 2);
+            if ((p >= TH) !== (pull >= TH)) drag.tick();
+            pull = p;
+            paint(p);
+        };
+        const end = () => {
+            if (y0 === null) return;
+            y0 = null;
+            const go = pull >= TH;
+            pull = 0;
+            if (!go) { paint(0, true); return; }
+            busy = true;
+            paint(TH, true);
+            ind.classList.add('terras-ptr-busy');
+            const done = () => { busy = false; ind.classList.remove('terras-ptr-busy'); paint(0, true); };
+            Promise.resolve().then(() => refreshRef.current && refreshRef.current()).then(done, done);
+        };
+        sc.addEventListener('touchstart', start, { passive: true });
+        sc.addEventListener('touchmove', move, { passive: false });
+        sc.addEventListener('touchend', end);
+        sc.addEventListener('touchcancel', end);
+        return () => {
+            sc.removeEventListener('touchstart', start);
+            sc.removeEventListener('touchmove', move);
+            sc.removeEventListener('touchend', end);
+            sc.removeEventListener('touchcancel', end);
+        };
+    }, [props.pageKey, canRefresh]);
 
     const sheet = open && h('nav', {
         'aria-label': 'Menu',
@@ -164,11 +228,25 @@ function MobileShell(props) {
     // scroll offset, and eases in. The frame wears the scroller's ground so
     // the fade reads as content arriving, not the page flashing.
     h('div', { style: { position: 'relative', flex: 1, minHeight: 0, background: S.cssVar('mobile-ground', 'transparent') } },
+        canRefresh ? h('div', {
+            ref: ptrRef,
+            'aria-hidden': true,
+            className: 'terras-ptr',
+            style: {
+                position: 'absolute', top: 0, left: '50%', zIndex: 3, width: 36, height: 36, borderRadius: '50%',
+                display: 'grid', placeItems: 'center', pointerEvents: 'none', opacity: 0, transform: 'translate(-50%, -44px)',
+                background: S.cssVar('mobile-card-bg', '#ffffff'), color: ACCENT, boxShadow: '0 2px 8px rgba(15, 28, 63, 0.18)',
+            },
+        }, h('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round' },
+            h('path', { d: 'M21 12a9 9 0 1 1-6.2-8.55' }))) : null,
         h('div', {
             key: props.pageKey,
+            ref: scrollerRef,
             className: props.pageKey === undefined ? undefined : 'terras-page-in',
             style: Object.assign({
                 height: '100%', overflowY: 'auto', overflowX: 'hidden', boxSizing: 'border-box',
+                // The pull is ours, so the browser's own (a page reload) mustn't chain in.
+                overscrollBehaviorY: canRefresh ? 'contain' : undefined,
                 background: S.cssVar('mobile-ground', 'transparent'),
             }, props.bodyStyle),
         }, props.children),
