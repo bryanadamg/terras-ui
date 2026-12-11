@@ -282,6 +282,22 @@
 .terras-mrow-act:active { background: var(--terras-sidebar-hover-bg, #e1e8f6) !important; }
 .terras-mrow-act:focus-visible { outline: 2px solid var(--terras-accent, #1f4fd1); outline-offset: -2px; }
 
+/* ── Phone tab bar (MobileShell) ─────────────────────────────────────────────
+   The tab you land on answers the tap: its marker grows out from the centre
+   and its icon settles in from a slight squeeze. The icon dips under a press
+   so the bar answers before the screen does. */
+@keyframes terras-mtab-mark-in { from { transform: scaleX(0); } }
+@keyframes terras-mtab-icon-in { from { transform: scale(0.8); } }
+.terras-mtab { -webkit-tap-highlight-color: transparent; transition: color var(--terras-motion-press, 90ms ease-out); }
+.terras-mtab-icon { transition: transform var(--terras-motion-press, 90ms ease-out); }
+.terras-mtab:active .terras-mtab-icon { transform: scale(0.88); }
+.terras-mtab-mark { animation: terras-mtab-mark-in var(--terras-motion-enter, 260ms cubic-bezier(0.2, 0.9, 0.3, 1)); }
+.terras-mtab-on .terras-mtab-icon { animation: terras-mtab-icon-in var(--terras-motion-enter, 260ms cubic-bezier(0.2, 0.9, 0.3, 1)); }
+@media (prefers-reduced-motion: reduce) {
+  .terras-mtab-mark, .terras-mtab-on .terras-mtab-icon { animation: none; }
+  .terras-mtab-icon { transition: none; }
+}
+
 /* ── Bottom sheet (BottomSheet) ──────────────────────────────────────────────
    Slides up from the bottom edge over a fading scrim and back down on dismiss
    (`-out`, held at its end state until BottomSheet unmounts it); still under

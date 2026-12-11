@@ -25,7 +25,7 @@ const ACCENT = S.cssVar('accent', '#1f4fd1');
 const EDGE = S.cssVar('mobile-card-border', S.cssVar('form-section-border', '#d3dae8'));
 const IDLE = S.cssVar('mobile-text-3', '#6b7486');
 
-const iconSlot = (icon) => (icon ? h('span', { style: { lineHeight: 0, display: 'inline-flex' } }, icon) : null);
+const iconSlot = (icon, className) => (icon ? h('span', { className: className, style: { lineHeight: 0, display: 'inline-flex' } }, icon) : null);
 
 function Tab(props) {
     const t = props.tab;
@@ -33,6 +33,7 @@ function Tab(props) {
         type: 'button',
         onClick: t.onClick,
         'aria-current': t.active ? 'page' : undefined,
+        className: t.active ? 'terras-mtab terras-mtab-on' : 'terras-mtab',
         style: {
             position: 'relative',
             flex: 1,
@@ -56,9 +57,10 @@ function Tab(props) {
     // The sidebar's active marker turned on its side, on the edge facing the page.
     t.active ? h('span', {
         'aria-hidden': true,
+        className: 'terras-mtab-mark',
         style: { position: 'absolute', top: -1, left: '28%', right: '28%', height: 3, borderRadius: '0 0 3px 3px', background: ACCENT },
     }) : null,
-    iconSlot(t.icon), t.label);
+    iconSlot(t.icon, 'terras-mtab-icon'), t.label);
 }
 
 function MenuRow(props) {
