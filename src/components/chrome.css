@@ -136,12 +136,13 @@
   display: flex;
   /* Newest nearest the corner the eye is already in; older ones ride up. */
   flex-direction: column-reverse;
-  gap: 6px;
+  gap: 8px;
   /* --terras-app-vw, never a raw --app-vw: calc() over an UNDEFINED custom
      property invalidates the whole declaration rather than falling back, so an
      app that doesn't publish the scale's divided-out width would lose the cap
      outright. The token always resolves (tokens.css defaults it to 100vw). */
-  max-width: min(340px, calc(var(--terras-app-vw, 100vw) - 24px));
+  /* One width for the whole stack, so the cards line up as a column. */
+  width: min(360px, calc(var(--terras-app-vw, 100vw) - 24px));
   /* The stack is a gap in the page, not a pane over it — only the panels
      themselves take the pointer. */
   pointer-events: none;
@@ -150,6 +151,7 @@
 .terras-toast {
   animation: terras-toast-in 120ms ease-out;
 }
+.terras-toast-fill { transition: width 200ms ease-out; }
 
 @keyframes terras-toast-in {
   from {

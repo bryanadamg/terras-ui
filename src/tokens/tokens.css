@@ -465,6 +465,17 @@
   --terras-mobile-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --terras-mobile-header-dots: var(--terras-modal-title-dots);
 
+  /* Toast: a white card like the phone's lists and tiles, the tone as a stripe
+     down its left edge. Blue is the accent; the other three stripes are the
+     :root status colours. */
+  --terras-toast-bg: #ffffff;
+  --terras-toast-border: var(--terras-form-section-border);
+  --terras-toast-shadow: 0 8px 24px rgba(15, 28, 63, 0.14), 0 1px 3px rgba(15, 28, 63, 0.08);
+  --terras-toast-text: var(--terras-mobile-text);
+  --terras-toast-text-2: var(--terras-mobile-text-2);
+  --terras-toast-blue: var(--terras-accent);
+  --terras-toast-track: var(--terras-mobile-row-rule);
+
   /* ── Interactive chrome (erp xpTheme.tsx xpBtn / xpInput / BTN_TONES) ────────
      The XP button face is a top-light gradient with a two-tone 1px border
      (light top/left, dark bottom/right) — that bevel is the whole classic

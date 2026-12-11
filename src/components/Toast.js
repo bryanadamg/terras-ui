@@ -22,7 +22,6 @@
 
 const React = require('react');
 const S = require('./styles');
-const ProgressBar = require('./ProgressBar');
 
 // Four at once is already more than anybody reads; past that the oldest goes. A
 // queue would be worse — feedback that arrives after the action it describes has
@@ -37,7 +36,7 @@ const TONE_COLOR = {
     green: S.cssVar('status-green', '#2d7a2d'),
     red: S.cssVar('status-red', '#c00000'),
     amber: S.cssVar('status-amber', '#b8860b'),
-    blue: S.cssVar('status-blue', '#0058e6'),
+    blue: S.cssVar('toast-blue', S.cssVar('status-blue', '#0058e6')),
 };
 
 // Fallback marks. erp draws these with bootstrap-icons and sku with lucide, and
@@ -89,11 +88,14 @@ function ToastProvider(props) {
         });
     }), []);
 
-    const show = React.useCallback((message, tone) => {
+    // `opts.detail` is a second, quieter line; `opts.action` one text button
+    // ("Undo", "View") that runs and then dismisses the toast.
+    const show = React.useCallback((message, tone, opts) => {
         const t = DURATION[tone] ? tone : 'green';
+        const o = opts || {};
         const id = nextId.current;
         nextId.current += 1;
-        push({ id: id, tone: t, message: message });
+        push({ id: id, tone: t, message: message, detail: o.detail, action: o.action });
         arm(id, t);
         return id;
     }, [push, arm]);
@@ -132,10 +134,10 @@ function ToastProvider(props) {
 
     const api = React.useMemo(() => ({
         show: show,
-        success: (message) => show(message, 'green'),
-        error: (message) => show(message, 'red'),
-        warn: (message) => show(message, 'amber'),
-        info: (message) => show(message, 'blue'),
+        success: (message, opts) => show(message, 'green', opts),
+        error: (message, opts) => show(message, 'red', opts),
+        warn: (message, opts) => show(message, 'amber', opts),
+        info: (message, opts) => show(message, 'blue', opts),
         progress: progress,
         dismiss: dismiss,
     }), [show, progress, dismiss]);
@@ -157,20 +159,29 @@ function ToastProvider(props) {
     );
 }
 
-// Position, stacking and entrance live in chrome.css (`.terras-toast-viewport` /
-// `.terras-toast`): the z-index wants a `var()` and the entrance wants a
-// keyframe, neither of which an inline style object can hold. The face itself
-// stays inline on the shared `panel()` — motion there, paint here.
+// Position, stacking and motion live in chrome.css (`.terras-toast-viewport` /
+// `.terras-toast`): the z-index wants a `var()`, the motion keyframes and the
+// phone layout a media query, none of which an inline style object can hold.
+//
+// The face is a white card, the same family as the phone's lists and stat
+// tiles, with the tone as a stripe down its left edge: a 1px tone border plus a
+// 3px inset shadow, so it follows the rounded corner without a pseudo-element.
 function ToastPanel(props) {
     const toast = props.toast;
+    const h = React.createElement;
     const color = TONE_COLOR[toast.tone] || TONE_COLOR.blue;
-    const icon = (props.icons && props.icons[toast.tone]) || React.createElement(
+    const icon = (props.icons && props.icons[toast.tone]) || h(
         'span',
-        { style: { color: color, fontWeight: 'bold', lineHeight: 1 }, 'aria-hidden': 'true' },
+        { style: { fontWeight: 'bold', lineHeight: 1 }, 'aria-hidden': 'true' },
         TONE_GLYPH[toast.tone] || TONE_GLYPH.blue,
     );
+    const quiet = S.cssVar('toast-text-2', '#4b5568');
+    const textButton = {
+        flexShrink: 0, border: 'none', background: 'none', cursor: 'pointer',
+        fontFamily: 'inherit', fontSize: 'inherit', lineHeight: 1,
+    };
 
-    return React.createElement(
+    return h(
         'div',
         {
             className: 'terras-toast',
@@ -178,53 +189,65 @@ function ToastPanel(props) {
             // turn — the same split the durations above make visually.
             role: toast.tone === 'red' ? 'alert' : 'status',
             'aria-live': toast.tone === 'red' ? 'assertive' : 'polite',
-            // The shared bevelled panel, not a local card: a rounded shadowed
-            // toast is the generic-framework tell the rest of this package
-            // avoids. Only the tone stripe is this component's own.
-            style: S.panel({
+            style: {
                 pointerEvents: 'auto',
                 display: 'flex',
                 alignItems: 'flex-start',
-                gap: 6,
-                padding: '6px 6px 6px 8px',
-                borderLeft: '3px solid ' + color,
+                gap: 10,
+                padding: '10px 8px 10px 13px',
+                boxSizing: 'border-box',
+                background: S.cssVar('toast-bg', '#ffffff'),
+                border: '1px solid ' + S.cssVar('toast-border', '#d3dae8'),
+                borderLeftColor: color,
+                borderRadius: S.cssVar('radius', '8px'),
+                boxShadow: 'inset 3px 0 0 ' + color + ', '
+                    + S.cssVar('toast-shadow', '0 8px 24px rgba(15, 28, 63, 0.14), 0 1px 3px rgba(15, 28, 63, 0.08)'),
                 fontFamily: S.font,
                 fontSize: S.fs.base,
-                color: S.cssVar('win-text', '#000000'),
-                boxShadow: S.cssVar('shadow-pop', '0 2px 8px rgba(0,0,0,0.22)'),
-            }),
+                color: S.cssVar('toast-text', '#0f1c3f'),
+            },
         },
-        React.createElement('span', { style: { flexShrink: 0, marginTop: 1, display: 'flex' } }, icon),
-        React.createElement(
+        // The glyph (or the app's icon, drawn in currentColor) takes the tone.
+        h('span', { style: { flexShrink: 0, marginTop: 1, display: 'flex', color: color } }, icon),
+        h(
             'div',
             { style: { flex: 1, minWidth: 0 } },
-            toast.message,
-            toast.progress == null ? null : React.createElement(
+            h('div', { style: { fontWeight: 'bold' } }, toast.message),
+            !toast.detail ? null : h('div', { style: { color: quiet, marginTop: 2 } }, toast.detail),
+            // A thin track, not the shared ProgressBar: that is a data control
+            // sized for a table cell, and inside a toast it outweighs the message.
+            toast.progress == null ? null : h(
                 'div',
-                { style: { marginTop: 4 } },
-                React.createElement(ProgressBar, { pct: toast.progress, tone: 'blue', height: 10, label: 'outside' }),
-                !toast.detail ? null : React.createElement(
-                    'div',
-                    { style: { fontSize: S.fs.sm, opacity: 0.8, marginTop: 2 } },
-                    toast.detail,
-                ),
+                {
+                    role: 'progressbar',
+                    'aria-valuemin': 0,
+                    'aria-valuemax': 100,
+                    'aria-valuenow': Math.round(toast.progress),
+                    style: { marginTop: 7, height: 4, borderRadius: 2, background: S.cssVar('toast-track', '#eef1f6'), overflow: 'hidden' },
+                },
+                h('div', { className: 'terras-toast-fill', style: { width: toast.progress + '%', height: '100%', borderRadius: 2, background: color } }),
             ),
         ),
-        React.createElement(
+        !toast.action ? null : h(
+            'button',
+            {
+                type: 'button',
+                onClick: () => { toast.action.onClick(); props.onDismiss(); },
+                style: Object.assign({}, textButton, {
+                    alignSelf: 'center', padding: '4px 6px', fontWeight: 'bold',
+                    color: S.cssVar('toast-blue', S.cssVar('accent', '#1f4fd1')),
+                }),
+            },
+            toast.action.label,
+        ),
+        h(
             'button',
             {
                 type: 'button',
                 onClick: props.onDismiss,
                 title: 'Dismiss',
                 'aria-label': 'Dismiss',
-                // Not a `Button`: the shared one is a raised bevel, and a raised
-                // button inside a raised panel reads as a second surface. This is
-                // the title bar's close affordance at toast scale.
-                style: {
-                    flexShrink: 0, display: 'flex', padding: 0, border: 'none',
-                    background: 'none', color: S.cssVar('win-text-3', '#666666'),
-                    cursor: 'pointer', fontFamily: S.font, fontSize: S.fs.base, lineHeight: 1,
-                },
+                style: Object.assign({}, textButton, { padding: 2, color: quiet, opacity: 0.7 }),
             },
             '✕',
         ),

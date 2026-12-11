@@ -253,6 +253,7 @@ it by name:
 const toast = useToast()
 toast.success('Pick sheet saved')
 toast.error('Server rejected the move')
+toast.success('Visit logged', { detail: 'UD Makmur Abadi · Rp 4.250.000', action: { label: 'View', onClick: openVisit } })
 
 // One toast for a long job, mutated in place rather than one per unit of work.
 const job = toast.progress('Rebuilding BOMs', '1 of 7')
@@ -260,7 +261,10 @@ job.update(43, '3 of 7 · WIP CBG 9698/22')
 job.finish('Rebuilt 7 BOMs')
 ```
 
-Tones are the colour words (`green` / `red` / `amber` / `blue`, the same four as
+Each toast is a white card with the tone as a stripe down its left edge, the same
+card family as the phone's lists and stat tiles: a bold message, an optional
+quieter `detail` line, and an optional `action`, one text button that runs and
+then dismisses the toast. Tones are the colour words (`green` / `red` / `amber` / `blue`, the same four as
 `ToggleChip`); the named methods carry the semantics, so the package keeps one
 tone vocabulary. An error is read rather than glanced at, so it holds ~7s against
 a success's 4s and is the only tone that takes `role="alert"` — the rest wait
