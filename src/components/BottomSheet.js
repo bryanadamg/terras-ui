@@ -86,12 +86,17 @@ function BottomSheet(props) {
         return function () { clearTimeout(t); };
     }, [leaving]);
 
-    // Focus in on open, back to the opener on close (same as Modal).
+    // Focus in on open, back to the opener on close (same as Modal). While open,
+    // <html data-terras-sheet> sends a phone's toasts to the top of the screen
+    // (chrome.css): at the bottom they would land on the sheet's form.
     React.useEffect(function () {
+        const root = document.documentElement;
+        root.setAttribute('data-terras-sheet', '');
         const prev = document.activeElement;
         const el = panelRef.current;
         if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
         return function () {
+            root.removeAttribute('data-terras-sheet');
             if (prev && prev.focus && document.contains(prev)) prev.focus({ preventScroll: true });
         };
     }, []);

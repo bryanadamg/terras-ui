@@ -179,6 +179,12 @@
     border-radius: 12px !important;
   }
   .terras-toast button { min-height: 32px; }
+  /* A BottomSheet is open: its form fills the bottom, so toasts go to the top,
+     over the dimmed screen above the sheet. */
+  [data-terras-sheet] .terras-toast-viewport {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+  }
 }
 
 @keyframes terras-toast-in {
