@@ -251,10 +251,18 @@
    and colours stay the components' own. !important because what it overrides
    is inline. Buttons take `size="touch"` instead, so a title-bar action can stay
    small. Stretch a filter bar across the row with `style={{ width: '100%' }}`;
-   its chips share the width. */
+   its chips share the width.
+   The classic type scale steps up two px a notch here, so every component that
+   sizes from it (Chip, Label, Callout, DetailGrid, title bars) is readable at
+   arm's length without a phone copy of its own. */
 .terras-touch {
   --terras-font-classic: var(--terras-mobile-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
   --terras-font-data: var(--terras-mobile-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  --terras-fs-xs: 11px;
+  --terras-fs-sm: 12px;
+  --terras-fs-sub: 12.5px;
+  --terras-fs-base: 13px;
+  --terras-fs-title: 14px;
 }
 .terras-touch input.terras-field,
 .terras-touch select.terras-field { height: 44px !important; font-size: 16px !important; border-radius: 8px !important; }
