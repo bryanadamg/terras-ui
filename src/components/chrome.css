@@ -267,6 +267,13 @@
 .terras-touch .terras-toggle { min-height: 40px !important; padding: 0 10px !important; font-size: 14px !important; }
 .terras-touch [role='group'] > .terras-toggle { flex: 1 1 0; min-width: 0; }
 
+/* ── Phone lists (MobileList) ────────────────────────────────────────────────
+   Rows are ruled between, never above the first, and tint while pressed — the
+   phone's only hover. */
+.terras-mrow + .terras-mrow { border-top: 1px solid var(--terras-mobile-row-rule, #eef1f6) !important; }
+.terras-mrow-act:active { background: var(--terras-sidebar-hover-bg, #e1e8f6) !important; }
+.terras-mrow-act:focus-visible { outline: 2px solid var(--terras-accent, #1f4fd1); outline-offset: -2px; }
+
 /* Number input with the native spinner suppressed (erp globals.css
    `.xp-nospin`). The spinner is ~16px of chrome inside the field, which on a
    dense grid row is a third of the box: a 46px qty input had 16px left for
