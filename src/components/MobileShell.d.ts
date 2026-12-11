@@ -20,6 +20,9 @@ export interface MobileShellProps extends HTMLAttributes<HTMLDivElement> {
   header?: ReactNode;
   /** The routed page. Stays mounted while the menu sheet is open. */
   children?: ReactNode;
+  /** The screen's main action(s), e.g. `<Button size="touch">`s, pinned in a
+   *  bar above the tabs so they never scroll away. Hidden while the menu is open. */
+  actions?: ReactNode;
   /** Bottom tabs. While the menu is open none shows active. */
   tabs: MobileNavItem[];
   /** Full-menu sections. Given → a trailing menu tab is added, lit while the

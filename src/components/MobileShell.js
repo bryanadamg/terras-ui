@@ -1,8 +1,11 @@
 'use strict';
 
-// The phone shell: the app's header on top, the routed page in the middle, and
-// a tab bar at the bottom in the SIDEBAR palette — the tab bar is the phone's
-// sidebar, so it wears the rail's blues rather than a grey taskbar. erp
+// The phone shell: the app's header on top, the routed page in the middle, an
+// optional action bar, and a tab bar at the bottom in the SIDEBAR palette — the
+// tab bar is the phone's sidebar, so it wears the rail's near-white and marks
+// the current tab the way the rail marks its row: accent text and a 3px accent
+// bar on the edge facing the page. The page sits on the phone's cool ground
+// (`--terras-mobile-ground`), the Sapphire Frost page card's colour. erp
 // (components/mobile/MobileShell.tsx) and sku (layout/MobileShell.tsx, "after
 // erp's") each hand-kept a copy; this is the one they share.
 //
@@ -18,7 +21,9 @@ const h = React.createElement;
 const BG = S.cssVar('sidebar-bg', '#f6f8fc');
 const NAV = S.cssVar('sidebar-active-color', '#10276b');
 const RULE = S.cssVar('sidebar-item-border', '#e3e8f1');
-const ACTIVE = S.cssVar('sidebar-section-bg', '#1f4fd1');
+const ACCENT = S.cssVar('accent', '#1f4fd1');
+const EDGE = S.cssVar('mobile-card-border', S.cssVar('form-section-border', '#d3dae8'));
+const IDLE = S.cssVar('mobile-text-3', '#6b7486');
 
 const iconSlot = (icon) => (icon ? h('span', { style: { lineHeight: 0, display: 'inline-flex' } }, icon) : null);
 
@@ -29,26 +34,31 @@ function Tab(props) {
         onClick: t.onClick,
         'aria-current': t.active ? 'page' : undefined,
         style: {
+            position: 'relative',
             flex: 1,
             minWidth: 0,
-            minHeight: 54,
+            minHeight: 56,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
             gap: 3,
-            padding: '6px 2px 8px',
+            padding: '8px 2px 6px',
             border: 'none',
-            borderRight: props.last ? 'none' : '1px solid ' + RULE,
-            background: t.active ? ACTIVE : 'transparent',
-            color: t.active ? S.cssVar('on-solid', '#ffffff') : NAV,
-            boxShadow: t.active ? 'inset 0 1px 0 rgba(255,255,255,0.3)' : 'none',
+            background: 'transparent',
+            color: t.active ? ACCENT : IDLE,
             fontFamily: 'inherit',
-            fontSize: S.fs.sub,
-            fontWeight: t.active ? 'bold' : 'normal',
+            fontSize: '11.5px',
+            fontWeight: t.active ? 'bold' : 600,
             cursor: 'pointer',
         },
-    }, iconSlot(t.icon), t.label);
+    },
+    // The sidebar's active marker turned on its side, on the edge facing the page.
+    t.active ? h('span', {
+        'aria-hidden': true,
+        style: { position: 'absolute', top: -1, left: '28%', right: '28%', height: 3, borderRadius: '0 0 3px 3px', background: ACCENT },
+    }) : null,
+    iconSlot(t.icon), t.label);
 }
 
 function MenuRow(props) {
@@ -79,7 +89,7 @@ function MenuRow(props) {
 
 function MobileShell(props) {
     const rest = Object.assign({}, props);
-    ['header', 'children', 'tabs', 'menu', 'menuOpen', 'onMenuOpenChange', 'menuLabel', 'menuIcon', 'bodyStyle', 'style']
+    ['header', 'children', 'actions', 'tabs', 'menu', 'menuOpen', 'onMenuOpenChange', 'menuLabel', 'menuIcon', 'bodyStyle', 'style']
         .forEach((k) => { delete rest[k]; });
 
     const tabs = props.tabs || [];
@@ -136,13 +146,28 @@ function MobileShell(props) {
     // page and open above the visible area on a scrolled-down page.
     h('div', { style: { position: 'relative', flex: 1, minHeight: 0 } },
         h('div', {
-            style: Object.assign({ height: '100%', overflowY: 'auto', overflowX: 'hidden', boxSizing: 'border-box' }, props.bodyStyle),
+            style: Object.assign({
+                height: '100%', overflowY: 'auto', overflowX: 'hidden', boxSizing: 'border-box',
+                background: S.cssVar('mobile-ground', 'transparent'),
+            }, props.bodyStyle),
         }, props.children),
         sheet || null),
+    // The screen's main action(s), pinned above the tabs so they never scroll
+    // away. Hidden under the menu, which is not the page they act on.
+    props.actions && !open ? h('div', {
+        style: {
+            display: 'flex', gap: 10, flexShrink: 0, padding: '10px 14px',
+            background: S.cssVar('mobile-card-bg', '#ffffff'), borderTop: '1px solid ' + EDGE,
+        },
+    }, props.actions) : null,
     h('nav', {
         'aria-label': 'Primary',
-        style: { display: 'flex', flexShrink: 0, background: BG, borderTop: '2px solid ' + NAV },
-    }, all.map((t, i) => h(Tab, { key: t.key, tab: t, last: i === all.length - 1 }))));
+        style: {
+            display: 'flex', flexShrink: 0, background: BG, borderTop: '1px solid ' + EDGE,
+            // Clear the home indicator on a notched phone (0 elsewhere).
+            paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        },
+    }, all.map((t) => h(Tab, { key: t.key, tab: t }))));
 }
 
 // Phone width: the same 767px line scale.css drops the root zoom at, so
