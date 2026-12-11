@@ -44,7 +44,7 @@ export interface SidebarSectionSpec {
 export type ShellTone = 'blue' | 'red' | 'amber' | 'green' | 'grey';
 
 export type ButtonTone = 'default' | 'primary' | 'success' | 'danger';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'touch';
 
 export type ChipFamily = 'gray' | 'amber' | 'blue' | 'green' | 'red';
 

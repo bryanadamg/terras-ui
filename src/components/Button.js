@@ -18,12 +18,15 @@ const SIZES = {
     sm: { fontSize: S.fs.base, padding: '1px 8px', minHeight: 18 },
     md: { fontSize: S.fs.base, padding: '2px 10px', minHeight: 22 },
     lg: { fontSize: S.fs.title, padding: '4px 14px', minHeight: 26 },
+    // Finger-sized, for a phone screen (erp's mobile `MobileButton`): the same
+    // four faces, only the hit box grows. An action in a title bar stays `sm`.
+    touch: { fontSize: S.fs.title, padding: '7px 12px', minHeight: 32 },
 };
 
 /**
  * @param {{
  *   tone?: 'default'|'primary'|'success'|'danger',
- *   size?: 'sm'|'md'|'lg',
+ *   size?: 'sm'|'md'|'lg'|'touch',
  *   icon?: React.ReactNode,
  *   block?: boolean,
  *   style?: object,

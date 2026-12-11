@@ -35,7 +35,7 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 | `components/Sparkline` | Inline-SVG trend line coloured by status family, dot on the latest point. No stat tile beside it — see below |
 | `components/Toast` | `ToastProvider` + `useToast` — transient feedback stack, bottom-right, with a progress-toast handle for long jobs |
 | `components/Tooltip` | Styled hover bubble for one element (no wrapper), `GlobalTooltip` to park native `title`s app-wide and echo clipped text, and the `FloatingLayer` / `useHoverAnchor` base any popout sits on |
-| `components/Button` | Raised bevel button, tones `default` / `primary` / `success` / `danger` |
+| `components/Button` | Raised bevel button, tones `default` / `primary` / `success` / `danger`, sizes `sm` / `md` / `lg` / `touch` (finger-sized, for phone screens) |
 | `components/ActionButton` | Compact flat button for a table's action column — five tones incl. `warning`, icon slot, `title` as a styled tooltip |
 | `components/Menu` | Row "⋯" menu — `useFloatingMenu` (one open per table), `FloatingMenu`, `MenuTriggerButton` |
 | `components/WindowCloseButton` | The title bar's close box — grey at rest, red on hover. `Modal` renders it; use it directly in any window title bar you paint yourself |
@@ -624,6 +624,29 @@ where the provider sits: if that's outside the theme class, give the provider
 puts a glyph per tone in the title bar.
 
 **Both stylesheets are required.** `terras-ui/css` is the custom properties; `terras-ui/chrome` carries the rules an inline style object cannot express (`:hover` / `:focus` / `::placeholder`, scrollbars, and the table `th`/`td` descendant selectors). Without the second one, buttons lose their press motion and tables render unruled. A third, `terras-ui/scale.css`, is optional — see **Interface scale** below.
+
+### Phone screens
+
+`MobileShell` is the frame; what goes inside is built from the desktop
+components, so a phone screen reads as the same product. erp's mobile kit
+(`components/mobile/mobileTheme.tsx`) was already exactly that, the classic
+primitives touch-sized, so it maps onto this package without wrappers:
+
+| erp `mobileTheme` | terras-ui |
+|---|---|
+| `MobilePanel` | `<Window fill={false}>` + `<TitleBar icon title right tone>` + `<Body style={{ padding: 8 }}>` |
+| `MobileScreenBar` | `<Window fill={false}>` + `<TitleBar style={{ fontSize: 13, minHeight: 30 }}>`, meta inside `right` |
+| `MobileToolbar` | `Window.Toolbar` |
+| `MobileButton` | `<Button size="touch">`; tones `launch` → `primary`, `create` → `success`, `neutral` → `default`, `danger` → `danger`; `compact` → `size="sm"` |
+| `MobileSearchField` / `MobileFilterBar` | `SearchField grow` / `FilterChipBar style={{ width: '100%' }}` inside `.terras-touch` |
+| `MobileNotice` | `Callout` (from `components/MasterDetail`); `strong` is a bold `style` |
+| `MobileEmpty` | `EmptyState` |
+| `mobileCard` / `mobileInset` | `styles.panel()` / `styles.recessed()` |
+| `MOBILE_BG` | `var(--terras-win-bg)` |
+
+Put `className="terras-touch"` on the screen: inputs, selects, search fields
+and filter chips inside grow to a ~32px hit box (chrome.css). It is opt-in, so
+an existing phone page keeps its sizes until you add it.
 
 ## Usage (consuming app)
 

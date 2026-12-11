@@ -241,6 +241,24 @@
   border-color: var(--terras-win-highlight, #316ac5);
   box-shadow: inset 0 0 0 1px var(--terras-win-highlight, #316ac5);
 }
+/* ── Touch sizing ────────────────────────────────────────────────────────────
+   Finger-sized controls for a phone screen (erp globals.css `.mobile-field` /
+   `.mobile-seg`). Opt-in: put `.terras-touch` on the screen, or on one toolbar,
+   and the inputs, selects, SearchFields and FilterChipBars inside grow to a
+   ~32px hit box. Only the size changes; faces, borders and colours stay the
+   components' own, so a phone screen reads as the same product. !important
+   because what it overrides is inline. Buttons take `size="touch"` instead, so
+   a title-bar action can stay small inside a touch screen. Stretch a filter bar
+   across the row with `style={{ width: '100%' }}`; its chips share the width. */
+.terras-touch input.terras-field,
+.terras-touch select.terras-field { height: 32px !important; font-size: 13px !important; }
+.terras-touch .terras-search > .terras-field { padding: 4px 28px 4px 8px !important; }
+.terras-touch .terras-search > span + .terras-field { padding-left: 28px !important; }
+.terras-touch .terras-search > span { left: 8px !important; font-size: 13px !important; }
+.terras-touch .terras-search > button { right: 6px !important; font-size: 15px !important; }
+.terras-touch .terras-toggle { padding: 7px 6px !important; font-size: 12px !important; }
+.terras-touch [role='group'] > .terras-toggle { flex: 1 1 0; min-width: 0; }
+
 /* Number input with the native spinner suppressed (erp globals.css
    `.xp-nospin`). The spinner is ~16px of chrome inside the field, which on a
    dense grid row is a third of the box: a 46px qty input had 16px left for
