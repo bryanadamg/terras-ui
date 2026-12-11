@@ -2,7 +2,7 @@ import type { ReactElement, CSSProperties, ReactNode } from 'react';
 
 export interface BottomSheetProps {
   title: ReactNode;
-  /** Wired to the scrim, Escape and the header's close action. */
+  /** Wired to the scrim, Escape and the header's close action; called once the sheet has slid back down. */
   onClose?: () => void;
   /** The header's close action. Default 'Cancel'. */
   closeLabel?: ReactNode;

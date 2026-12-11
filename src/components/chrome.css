@@ -283,11 +283,17 @@
 .terras-mrow-act:focus-visible { outline: 2px solid var(--terras-accent, #1f4fd1); outline-offset: -2px; }
 
 /* ── Bottom sheet (BottomSheet) ──────────────────────────────────────────────
-   Slides up from the bottom edge over a fading scrim; still under reduced motion. */
+   Slides up from the bottom edge over a fading scrim and back down on dismiss
+   (`-out`, held at its end state until BottomSheet unmounts it); still under
+   reduced motion, where BottomSheet also skips the exit and closes at once. */
 @keyframes terras-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes terras-sheet-out { from { transform: none; } to { transform: translateY(100%); } }
 @keyframes terras-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes terras-scrim-out { from { opacity: 1; } to { opacity: 0; } }
 .terras-sheet { animation: terras-sheet-in var(--terras-motion-enter, 260ms cubic-bezier(0.2, 0.9, 0.3, 1)); }
 .terras-sheet-scrim { animation: terras-scrim-in 200ms ease-out; }
+.terras-sheet.terras-sheet-out { animation: terras-sheet-out var(--terras-motion-exit, 180ms cubic-bezier(0.4, 0, 1, 1)) forwards; }
+.terras-sheet-scrim.terras-sheet-scrim-out { animation: terras-scrim-out var(--terras-motion-exit, 180ms cubic-bezier(0.4, 0, 1, 1)) forwards; }
 @media (prefers-reduced-motion: reduce) {
   .terras-sheet, .terras-sheet-scrim { animation: none; }
 }

@@ -6,6 +6,10 @@
 // contract: render it while open, unmount it to close; `onClose` is wired to
 // the scrim, Escape and the header's close action.
 //
+// Those three dismissals slide the sheet back down first and call `onClose`
+// once it is gone. An app that unmounts it itself (after a save) closes it
+// instantly: the result it shows next (a toast, an updated row) is the motion.
+//
 // Fixed to the viewport so it also covers MobileShell's header and tabs.
 
 const React = require('react');
@@ -29,7 +33,22 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 function BottomSheet(props) {
     const panelRef = React.useRef(null);
     const titleId = React.useId();
-    const close = function () { if (props.onClose) props.onClose(); };
+    const [leaving, setLeaving] = React.useState(false);
+    const close = function () {
+        if (!props.onClose || leaving) return;
+        const still = typeof window !== 'undefined' && window.matchMedia
+            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (still) props.onClose(); else setLeaving(true);
+    };
+    // `onClose` fires on the exit animation's end; the timer covers an app
+    // without chrome.css, where no animation runs and no end event comes.
+    const done = React.useRef(false);
+    const finish = function () { if (!done.current) { done.current = true; props.onClose(); } };
+    React.useEffect(function () {
+        if (!leaving) return undefined;
+        const t = setTimeout(finish, 400);
+        return function () { clearTimeout(t); };
+    }, [leaving]);
 
     // Focus in on open, back to the opener on close (same as Modal).
     React.useEffect(function () {
@@ -58,7 +77,7 @@ function BottomSheet(props) {
         style: { position: 'fixed', inset: 0, zIndex: S.cssVar('z-modal-1', '20000'), fontFamily: FONT },
     },
     h('div', {
-        className: 'terras-sheet-scrim',
+        className: leaving ? 'terras-sheet-scrim terras-sheet-scrim-out' : 'terras-sheet-scrim',
         'aria-hidden': true,
         onClick: props.closeOnScrim === false ? undefined : close,
         style: { position: 'absolute', inset: 0, background: 'rgba(10, 20, 45, 0.45)' },
@@ -70,7 +89,8 @@ function BottomSheet(props) {
         'aria-labelledby': titleId,
         tabIndex: -1,
         onKeyDown: onKeyDown,
-        className: 'terras-sheet',
+        className: leaving ? 'terras-sheet terras-sheet-out' : 'terras-sheet',
+        onAnimationEnd: function (e) { if (leaving && e.target === e.currentTarget) finish(); },
         style: Object.assign({
             position: 'absolute', left: 0, right: 0, bottom: 0,
             maxHeight: '88%', overflowY: 'auto', boxSizing: 'border-box',
