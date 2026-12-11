@@ -64,7 +64,7 @@ export interface FilterChipOption {
   value: string;
   /** Defaults to `value`. */
   label?: ReactNode;
-  /** Renders a tally after the label — "PENDING (4)". */
+  /** Renders a muted tally after the label — "PENDING 4". */
   count?: number;
   /** Selected fill when the value carries its own semantics (In=green, Out=red). */
   tone?: ToggleTone;
