@@ -42,7 +42,11 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 | `components/FeedbackDialog` | The in-app feedback form (one message box, pasted or attached screenshots with a black-out editor, opt-in name) — anonymous by default; the app owns the trigger button and `onSubmit` |
 | `components/HeaderButton` | Ghost controls for the app header band — `HeaderButton` (default) and `HeaderSelect`: transparent, white, a faint white edge; hover washes white. For scan/feedback/search buttons and the language picker in `AppHeader`'s `right` slot. `LogoutButton` stays the one flat red action |
 | `components/LogoutButton` | The header's logout control — erp's flat red, deliberately not the `danger` tone (see below) |
-| `components/MobileShell` | The phone shell (+ `useIsMobile`, `(max-width: 767px)`, false on the server): `header` slot, scrolling page, a tab bar in the sidebar palette (`tabs: { key, label, icon?, active?, onClick }[]`), and an optional full-menu sheet (`menu` sections, controlled `menuOpen`/`onMenuOpenChange`). With `menu`, a trailing menu tab is lit while open or when no tab is active; the page stays mounted under the sheet. Routing, icons and header contents stay in the app |
+| `components/MobileShell` | The phone shell (+ `useIsMobile`, `(max-width: 767px)`, false on the server): `header` slot (usually `MobileHeader`), scrolling page on the cool phone ground, an `actions` bar pinned above the tabs for the screen's main action, a light tab bar in the sidebar palette marked like the rail's active row (`tabs: { key, label, icon?, active?, onClick }[]`), and an optional full-menu sheet (`menu` sections, controlled `menuOpen`/`onMenuOpenChange`). With `menu`, a trailing menu tab is lit while open or when no tab is active; the page stays mounted under the sheet. Routing, icons and header contents stay in the app |
+| `components/MobileHeader` | A phone screen's one band: the flat accent title band with erp's dot matrix fading in from the right, a large title over a small `subtitle`, an optional back button (`onBack`, `backIcon` slot) and a `right` slot; `children` render under the title row (a screen-wide SearchField). Reaches up behind the status bar of an installed app |
+| `components/MobileList` | Phone list card (white, form-section edge, 8px radius) of `MobileRow`s: 64px, the whole row is the tap target (`onClick` → button, `href` → link), `lead` / `title` / `meta` / `trail` slots and a chevron when it navigates. `MobileCaption` heads a card instead of a title bar; `Initials` is the round letter avatar, optionally tinted in a status family |
+| `components/StatTile` | A key figure on a small card (`value`, grey `unit`, `label`, optional `family` tint); `StatGrid` lays them in equal columns (default 3) |
+| `components/BottomSheet` | Phone quick-entry dialog sliding up over the screen it acts on: scrim, grab handle, title, `Cancel` action, focus in and back out, Escape. Same contract as Modal: render while open, unmount to close |
 | `components/Field` | `Input`, `Select`, `Textarea`, `Label`, `SearchField` — recessed field chrome. The fields forward their `ref` (react-hook-form's `register` works on them); `SearchField` passes any other attribute (`aria-label`, `id`, `onKeyDown`, `data-*`) and its ref to the `<input>`, so no `display: contents` wrapper is needed to name or mark it. `FieldLabel` (bold form label + optional hint) and `FormError` (the submit-rejected banner) |
 | `components/Combobox` | Type-to-search single select — trigger with a ▼ well, portaled popup with its own search box |
 | `components/Chip` | Status chip over the five shared status families |
@@ -627,26 +631,42 @@ puts a glyph per tone in the title bar.
 
 ### Phone screens
 
-`MobileShell` is the frame; what goes inside is built from the desktop
-components, so a phone screen reads as the same product. erp's mobile kit
-(`components/mobile/mobileTheme.tsx`) was already exactly that, the classic
-primitives touch-sized, so it maps onto this package without wrappers:
+The phone carries the desktop's Sapphire Frost look in phone patterns: **one
+band per screen** (`MobileHeader`, the flat accent with the dot matrix),
+sections as `MobileCaption`s over white cards instead of stacked title bars,
+64px tappable rows, key figures in `StatTile`s, the main action pinned in
+`MobileShell`'s `actions` bar, and quick entry in a `BottomSheet` rather than a
+new page.
 
-| erp `mobileTheme` | terras-ui |
-|---|---|
-| `MobilePanel` | `<Window fill={false}>` + `<TitleBar icon title right tone>` + `<Body style={{ padding: 8 }}>` |
-| `MobileScreenBar` | `<Window fill={false}>` + `<TitleBar style={{ fontSize: 13, minHeight: 30 }}>`, meta inside `right` |
-| `MobileToolbar` | `Window.Toolbar` |
-| `MobileButton` | `<Button size="touch">`; tones `launch` → `primary`, `create` → `success`, `neutral` → `default`, `danger` → `danger`; `compact` → `size="sm"` |
-| `MobileSearchField` / `MobileFilterBar` | `SearchField grow` / `FilterChipBar style={{ width: '100%' }}` inside `.terras-touch` |
-| `MobileNotice` | `Callout` (from `components/MasterDetail`); `strong` is a bold `style` |
-| `MobileEmpty` | `EmptyState` |
-| `mobileCard` / `mobileInset` | `styles.panel()` / `styles.recessed()` |
-| `MOBILE_BG` | `var(--terras-win-bg)` |
+```jsx
+<MobileShell className="terras-touch" tabs={tabs}
+  header={<MobileHeader title="Toko Sinar Jaya" subtitle="C-0142 · Pasar Baru" onBack={back} right={callButton} />}
+  actions={<><Button size="touch">Quote</Button><Button size="touch" tone="success" style={{ flex: 1 }}>Log visit</Button></>}>
+  <StatGrid><StatTile value="Rp 12,4" unit=" jt" label="Credit left" />…</StatGrid>
+  <MobileCaption right={<a href="/prices">See all</a>}>Their prices</MobileCaption>
+  <MobileList>
+    <MobileRow title="Sabun Cair 1L" meta="SKU-1042" trail={<b>Rp 18.500</b>} onClick={open} />
+  </MobileList>
+</MobileShell>
+```
 
-Put `className="terras-touch"` on the screen: inputs, selects, search fields
-and filter chips inside grow to a ~32px hit box (chrome.css). It is opt-in, so
-an existing phone page keeps its sizes until you add it.
+**`.terras-touch`** (chrome.css, opt-in on the shell or any subtree) is what
+makes the classic components phone-sized without a phone copy of each: the
+system face (Tahoma ships on neither iOS nor Android), the type scale a step
+up, inputs and selects at 44px with 16px text (smaller makes iOS Safari zoom
+the page on focus), toggle chips at 40px, and stretched filter bars
+(`style={{ width: '100%' }}`). Buttons take `size="touch"` (48px) so a title-bar
+action can stay `sm`. Colours are the `--terras-mobile-*` tokens, classic only.
+
+erp's own mobile kit (`components/mobile/mobileTheme.tsx`) predates this; its
+pieces map over as `MobilePanel` → `MobileCaption` + `MobileList` (or `Window`
++ `TitleBar` + `Body` where a framed panel is really wanted), `MobileScreenBar` →
+`MobileHeader`, `MobileButton` → `<Button size="touch">` (`launch` → `primary`,
+`create` → `success`, `neutral` → `default`, `compact` → `size="sm"`),
+`MobileNotice` → `Callout`, `MobileEmpty` → `EmptyState`, `MobileSearchField` /
+`MobileFilterBar` → `SearchField` / `FilterChipBar` under `.terras-touch`.
+Mind `SearchField grow` inside a column flex box: its flex-basis becomes a
+height there, so give it `style={{ width: '100%' }}` in a block instead.
 
 ## Usage (consuming app)
 
