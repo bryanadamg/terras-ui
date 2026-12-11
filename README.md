@@ -264,7 +264,7 @@ job.finish('Rebuilt 7 BOMs')
 Each toast is a white card with the tone as a stripe down its left edge, the same
 card family as the phone's lists and stat tiles: a bold message, an optional
 quieter `detail` line, and an optional `action`, one text button that runs and
-then dismisses the toast. A toast holds its timer while hovered or focused and slides out when it goes. On a phone (≤767px) the stack spans the screen just above `MobileShell`'s action bar and tab bar, which the shell publishes as `--terras-toast-bottom`. Tones are the colour words (`green` / `red` / `amber` / `blue`, the same four as
+then dismisses the toast. A toast holds its timer while hovered or focused and slides out when it goes; swipe it sideways to dismiss it. On a phone (≤767px) the stack spans the screen just above `MobileShell`'s action bar and tab bar, which the shell publishes as `--terras-toast-bottom`. Tones are the colour words (`green` / `red` / `amber` / `blue`, the same four as
 `ToggleChip`); the named methods carry the semantics, so the package keeps one
 tone vocabulary. An error is read rather than glanced at, so it holds ~7s against
 a success's 4s and is the only tone that takes `role="alert"` — the rest wait

@@ -22,6 +22,7 @@
 
 const React = require('react');
 const S = require('./styles');
+const drag = require('./drag');
 
 // Four at once is already more than anybody reads; past that the oldest goes. A
 // queue would be worse — feedback that arrives after the action it describes has
@@ -72,6 +73,12 @@ function ToastProvider(props) {
 
     // Marked `leaving` first so it can slide out (chrome.css), then removed once
     // the exit has run. The removal timer shares the map so an unmount clears it.
+    // Gone at once: a swiped toast has already flown off under the finger.
+    const remove = React.useCallback((id) => {
+        hold(id);
+        setToasts((current) => current.filter((t) => t.id !== id));
+    }, [hold]);
+
     const EXIT_MS = 180;
     const dismiss = React.useCallback((id) => {
         hold(id);
@@ -172,6 +179,7 @@ function ToastProvider(props) {
                 toast: toast,
                 icons: props.icons,
                 onDismiss: () => dismiss(toast.id),
+                onRemove: () => remove(toast.id),
                 onHold: () => hold(toast.id),
                 onResume: () => resume(toast),
             })),
@@ -196,6 +204,39 @@ function ToastPanel(props) {
         TONE_GLYPH[toast.tone] || TONE_GLYPH.blue,
     );
     const quiet = S.cssVar('toast-text-2', '#4b5568');
+
+    // Swipe sideways to dismiss: the card follows the finger and fades; past a
+    // third of its width (or on a flick) it flies off, otherwise it springs back.
+    // Painted straight onto the node, not through state, so the drag runs at
+    // frame rate; React never sets `transform`/`opacity` here, so nothing fights it.
+    const ref = React.useRef(null);
+    const swipe = drag.useDrag({
+        axis: 'x',
+        disabled: toast.leaving,
+        onMove: (d) => {
+            const el = ref.current;
+            props.onHold();
+            el.style.transition = 'none';
+            el.style.transform = 'translateX(' + d + 'px)';
+            el.style.opacity = String(1 - 0.8 * Math.min(1, Math.abs(d) / el.offsetWidth));
+        },
+        onEnd: (d, v) => {
+            const el = ref.current;
+            const w = el.offsetWidth;
+            if (Math.abs(d) > w / 3 || (Math.abs(d) > 20 && Math.abs(v) > 0.5)) {
+                drag.tick();
+                el.style.transition = 'transform 160ms ease-in, opacity 160ms ease-in';
+                el.style.transform = 'translateX(' + (d < 0 ? -1 : 1) * (w + 24) + 'px)';
+                el.style.opacity = '0';
+                setTimeout(props.onRemove, 160);
+            } else {
+                el.style.transition = 'transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 220ms ease-out';
+                el.style.transform = '';
+                el.style.opacity = '';
+                props.onResume();
+            }
+        },
+    });
     const textButton = {
         flexShrink: 0, border: 'none', background: 'none', cursor: 'pointer',
         fontFamily: 'inherit', fontSize: 'inherit', lineHeight: 1,
@@ -204,6 +245,12 @@ function ToastPanel(props) {
     return h(
         'div',
         {
+            ref: ref,
+            onPointerDown: swipe.onPointerDown,
+            onPointerMove: swipe.onPointerMove,
+            onPointerUp: swipe.onPointerUp,
+            onPointerCancel: swipe.onPointerCancel,
+            onClickCapture: swipe.onClickCapture,
             className: toast.leaving ? 'terras-toast terras-toast-out' : 'terras-toast',
             onMouseEnter: props.onHold,
             onMouseLeave: props.onResume,
@@ -215,6 +262,8 @@ function ToastPanel(props) {
             'aria-live': toast.tone === 'red' ? 'assertive' : 'polite',
             style: {
                 pointerEvents: 'auto',
+                // Vertical pans still scroll the page; sideways is the swipe.
+                touchAction: 'pan-y',
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: 10,
