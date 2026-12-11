@@ -204,6 +204,9 @@ const TOGGLE_TONES = {
 /** Segment position for the i-th of `len` members of a flush group. */
 const segAt = (i, len) => (len === 1 ? 'only' : i === 0 ? 'first' : i === len - 1 ? 'last' : 'mid');
 
+/** Corner radius for a segment: outer corners only; a lone chip rounds all four. */
+const segRadius = (seg, r) => (seg === 'first' ? r + ' 0 0 ' + r : seg === 'last' ? '0 ' + r + ' ' + r + ' 0' : seg === 'mid' ? 0 : r);
+
 // Hover/press live in `.terras-toggle` (chrome.css), not in React state the way
 // erp's version tracks them — the package has a stylesheet to hang :hover on, so
 // it doesn't need to re-render on mouseenter at 28 call sites.
@@ -230,7 +233,9 @@ const toggleChip = (extra, opts) => {
         fontWeight: o.on ? 'bold' : 'normal',
         minWidth: o.minWidth,
         padding: '2px 9px',
-        borderRadius: v('radius-chip', '3px'),
+        // A flush group is ONE control: only its outer corners round, so the
+        // members read as segments of it rather than buttons that happen to touch.
+        borderRadius: segRadius(o.seg, v('radius-chip', '3px')),
         cursor: 'pointer',
         border: '1px solid',
         borderColor: o.on ? v('toggle-' + tone + '-border')
