@@ -65,15 +65,33 @@ function ToastProvider(props) {
     // and so an unmount mid-flight doesn't leave a setState firing into nothing.
     const timers = React.useRef(new Map());
 
-    const dismiss = React.useCallback((id) => {
+    const hold = React.useCallback((id) => {
         const timer = timers.current.get(id);
         if (timer) { clearTimeout(timer); timers.current.delete(id); }
-        setToasts((current) => current.filter((t) => t.id !== id));
     }, []);
+
+    // Marked `leaving` first so it can slide out (chrome.css), then removed once
+    // the exit has run. The removal timer shares the map so an unmount clears it.
+    const EXIT_MS = 180;
+    const dismiss = React.useCallback((id) => {
+        hold(id);
+        setToasts((current) => current.map((t) => (t.id === id ? Object.assign({}, t, { leaving: true }) : t)));
+        timers.current.set('out' + id, setTimeout(() => {
+            timers.current.delete('out' + id);
+            setToasts((current) => current.filter((t) => t.id !== id));
+        }, EXIT_MS));
+    }, [hold]);
 
     const arm = React.useCallback((id, tone) => {
         timers.current.set(id, setTimeout(() => dismiss(id), DURATION[tone] || DURATION.blue));
     }, [dismiss]);
+
+    // Pointer or focus on a toast holds its timer (someone is reading it or
+    // reaching for its action); leaving restarts the full duration. A running
+    // progress toast has no timer to hold.
+    const resume = React.useCallback((toast) => {
+        if (!toast.sticky && !toast.leaving && !timers.current.has(toast.id)) arm(toast.id, toast.tone);
+    }, [arm]);
 
     // The cap drops the OLDEST, but never a sticky one. A progress toast is the
     // record of a job that is still running: dropping it because four notices
@@ -154,6 +172,8 @@ function ToastProvider(props) {
                 toast: toast,
                 icons: props.icons,
                 onDismiss: () => dismiss(toast.id),
+                onHold: () => hold(toast.id),
+                onResume: () => resume(toast),
             })),
         ),
     );
@@ -184,7 +204,11 @@ function ToastPanel(props) {
     return h(
         'div',
         {
-            className: 'terras-toast',
+            className: toast.leaving ? 'terras-toast terras-toast-out' : 'terras-toast',
+            onMouseEnter: props.onHold,
+            onMouseLeave: props.onResume,
+            onFocus: props.onHold,
+            onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) props.onResume(); },
             // An error interrupts a screen reader; everything else waits its
             // turn — the same split the durations above make visually.
             role: toast.tone === 'red' ? 'alert' : 'status',
