@@ -92,7 +92,7 @@ function MenuRow(props) {
 
 function MobileShell(props) {
     const rest = Object.assign({}, props);
-    ['header', 'children', 'actions', 'tabs', 'menu', 'menuOpen', 'onMenuOpenChange', 'menuLabel', 'menuIcon', 'bodyStyle', 'pageKey', 'onRefresh', 'style']
+    ['header', 'children', 'actions', 'tabs', 'menu', 'menuOpen', 'onMenuOpenChange', 'menuLabel', 'menuIcon', 'bodyStyle', 'pageKey', 'pageTransition', 'onRefresh', 'style']
         .forEach((k) => { delete rest[k]; });
 
     const tabs = props.tabs || [];
@@ -242,7 +242,10 @@ function MobileShell(props) {
         h('div', {
             key: props.pageKey,
             ref: scrollerRef,
-            className: props.pageKey === undefined ? undefined : 'terras-page-in',
+            // push = opened a record (in from the right), pop = went back (from
+            // the left), rise (default) = a tab: the page's sections build in.
+            className: props.pageKey === undefined ? undefined
+                : 'terras-page-in terras-page-' + (props.pageTransition === 'push' || props.pageTransition === 'pop' ? props.pageTransition : 'rise'),
             style: Object.assign({
                 height: '100%', overflowY: 'auto', overflowX: 'hidden', boxSizing: 'border-box',
                 // The pull is ours, so the browser's own (a page reload) mustn't chain in.

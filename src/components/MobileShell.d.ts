@@ -38,6 +38,9 @@ export interface MobileShellProps extends HTMLAttributes<HTMLDivElement> {
   bodyStyle?: CSSProperties;
   /** The current screen (route, record id). When it changes the page starts at the top and eases in. */
   pageKey?: string | number;
+  /** How the page arrives when `pageKey` changes: `push` (opened a record, in from the right),
+   *  `pop` (went back, in from the left), or `rise` (default; a tab switch: its sections build in). */
+  pageTransition?: 'rise' | 'push' | 'pop';
   /** Pull to refresh: called when the page is pulled down past the threshold; the spinner runs until the promise settles. */
   onRefresh?: () => Promise<unknown> | void;
 }

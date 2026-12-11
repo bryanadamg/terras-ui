@@ -110,6 +110,7 @@ function BottomSheet(props) {
 
     const FONT = S.cssVar('mobile-font', S.font);
     return h('div', {
+        className: 'terras-sheet-root',
         style: { position: 'fixed', inset: 0, zIndex: S.cssVar('z-modal-1', '20000'), fontFamily: FONT },
     },
     h('div', {
