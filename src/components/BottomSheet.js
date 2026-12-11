@@ -14,6 +14,7 @@
 
 const React = require('react');
 const S = require('./styles');
+const drag = require('./drag');
 
 const h = React.createElement;
 
@@ -44,6 +45,41 @@ function BottomSheet(props) {
     // without chrome.css, where no animation runs and no end event comes.
     const done = React.useRef(false);
     const finish = function () { if (!done.current) { done.current = true; props.onClose(); } };
+
+    // Drag the handle/title row down to close, like the scrim — so not when the
+    // scrim is off (unsaved input) or there is no onClose. Painted straight onto
+    // the nodes for frame rate; past 30% of the sheet or on a flick it carries
+    // on down and closes, otherwise it springs back.
+    const scrimRef = React.useRef(null);
+    const pull = drag.useDrag({
+        axis: 'y',
+        disabled: !props.onClose || props.closeOnScrim === false || leaving,
+        onMove: function (d) {
+            const el = panelRef.current;
+            el.style.transition = 'none';
+            el.style.transform = 'translateY(' + (d > 0 ? d : Math.max(-12, d / 4)) + 'px)';
+            scrimRef.current.style.opacity = String(1 - Math.min(1, Math.max(0, d) / el.offsetHeight));
+        },
+        onEnd: function (d, v) {
+            const el = panelRef.current;
+            const scrim = scrimRef.current;
+            const motion = 'var(--terras-motion-exit, 180ms cubic-bezier(0.4, 0, 1, 1))';
+            if (d > el.offsetHeight * 0.3 || (d > 20 && v > 0.5)) {
+                drag.tick();
+                el.style.transition = 'transform ' + motion;
+                el.style.transform = 'translateY(100%)';
+                scrim.style.transition = 'opacity ' + motion;
+                scrim.style.opacity = '0';
+                setTimeout(finish, 180);
+            } else {
+                el.style.transition = 'transform var(--terras-motion-enter, 260ms cubic-bezier(0.2, 0.9, 0.3, 1))';
+                el.style.transform = '';
+                scrim.style.transition = 'opacity 200ms ease-out';
+                scrim.style.opacity = '';
+            }
+        },
+    });
+
     React.useEffect(function () {
         if (!leaving) return undefined;
         const t = setTimeout(finish, 400);
@@ -77,6 +113,7 @@ function BottomSheet(props) {
         style: { position: 'fixed', inset: 0, zIndex: S.cssVar('z-modal-1', '20000'), fontFamily: FONT },
     },
     h('div', {
+        ref: scrimRef,
         className: leaving ? 'terras-sheet-scrim terras-sheet-scrim-out' : 'terras-sheet-scrim',
         'aria-hidden': true,
         onClick: props.closeOnScrim === false ? undefined : close,
@@ -102,6 +139,16 @@ function BottomSheet(props) {
             outline: 'none',
         }, props.style),
     },
+    // The grab handle and title row are the drag strip: `touch-action: none`
+    // so the browser hands the gesture over instead of scrolling the sheet.
+    h('div', {
+        onPointerDown: pull.onPointerDown,
+        onPointerMove: pull.onPointerMove,
+        onPointerUp: pull.onPointerUp,
+        onPointerCancel: pull.onPointerCancel,
+        onClickCapture: pull.onClickCapture,
+        style: { touchAction: 'none', margin: '-8px -16px 0', padding: '8px 16px 0' },
+    },
     // Grab handle: says "this slides", not a control.
     h('div', { 'aria-hidden': true, style: { width: 40, height: 5, borderRadius: 3, background: S.cssVar('mobile-card-border', '#d3dae8'), margin: '0 auto 10px' } }),
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 12 } },
@@ -113,7 +160,7 @@ function BottomSheet(props) {
                 minHeight: 44, padding: '0 4px', border: 'none', background: 'transparent', cursor: 'pointer',
                 color: S.cssVar('accent', '#1f4fd1'), font: 'inherit', fontSize: 15, fontWeight: 600,
             },
-        }, props.closeLabel || 'Cancel') : null),
+        }, props.closeLabel || 'Cancel') : null)),
     props.children));
 }
 
