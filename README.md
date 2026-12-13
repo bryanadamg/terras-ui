@@ -2,7 +2,7 @@
 
 Shared design tokens (colors, radii, fonts, status chip colors) and UI components for Terras apps: `terras-erp`, `terras-crm`, `terras-sku`.
 
-Values mirror `terras-erp/frontend/app/globals.css` and `xpTheme.tsx` — that repo is the source of truth for design decisions; this package is a mirror kept in sync by hand. **Classic (XP) is the primary Terras brand** — the one to build new shared components against. `modern` (plain indigo default) and `blueprint` (drafting-blue alt theme, `.ui-style-modern` in terras-erp) exist for parity with that source repo but are secondary.
+Values mirror `terras-erp/frontend/app/globals.css` and `xpTheme.tsx` — that repo is the source of truth for design decisions; this package is a mirror kept in sync by hand. There is **one Terras look** (Sapphire Frost shell, Porcelain list chrome, classic XP controls); the rules behind it and the reasons for them are in [`docs/design-guidelines.md`](docs/design-guidelines.md).
 
 The repo is public: apps install it straight from its git tags with no token (terras-erp does). It is also published to **GitHub Packages** (`npm.pkg.github.com`, scoped `@bryanadamg`), which needs a token to install — terras-crm and terras-sku still use that route.
 
@@ -757,7 +757,7 @@ import tokens from '@bryanadamg/terras-ui'
 tokens.color.statusFamily.blue.chipBg // '#dce4f5'
 ```
 
-Apply `.ui-style-classic` on the root element for the classic (XP) brand palette, or `.ui-style-blueprint` for the alternate drafting-blue theme. Neither applied = plain `modern` indigo default.
+Apply `.ui-style-classic` on the root element: that block holds the Terras palette. The class name is historical, not a theme choice. The `.ui-style-blueprint` block and the indigo `:root` defaults are leftovers; don't build against them.
 
 ## Publishing (this repo)
 
