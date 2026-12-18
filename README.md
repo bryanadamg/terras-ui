@@ -757,7 +757,7 @@ import tokens from '@bryanadamg/terras-ui'
 tokens.color.statusFamily.blue.chipBg // '#dce4f5'
 ```
 
-Apply `.ui-style-classic` on the root element: that block holds the Terras palette. The class name is historical, not a theme choice. The `.ui-style-blueprint` block and the indigo `:root` defaults are leftovers; don't build against them.
+Apply `.ui-style-classic` on the root element: that block holds the Terras palette. The class name is historical, not a theme choice. The `.ui-style-blueprint` block (and tokens.json's `color.blueprint`, `radius.blueprint*`, `shadow.blueprint*`, `layout.*Blueprint`) is **deprecated** and goes in 2.0.0; the indigo `:root` defaults are leftovers. Don't build against either.
 
 ## Publishing (this repo)
 

@@ -22,8 +22,9 @@ Inside the Porcelain the accent shows up only as a marker: the active tab's cap,
 the sort arrow, the focus ring. That keeps a page from reading all blue.
 
 Apps put `.ui-style-classic` on `<html>`. The class name is historical, not a
-choice between themes. The `.ui-style-blueprint` block and the indigo `:root`
-defaults are leftovers; don't design for them or weigh a change against them.
+choice between themes. The `.ui-style-blueprint` block is deprecated (goes in
+2.0.0) and the indigo `:root` defaults are leftovers; don't design for them or
+weigh a change against them.
 
 ## Colour
 
