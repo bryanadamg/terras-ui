@@ -6,7 +6,7 @@ export interface HeaderButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
   children?: ReactNode;
 }
 
-/** Ghost button for the app header band (AppHeader's `right` slot). */
+/** Frosted button for the app header band (AppHeader's `right` slot). */
 declare function HeaderButton(props: HeaderButtonProps): ReactElement;
 
 export interface HeaderSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
@@ -14,7 +14,7 @@ export interface HeaderSelectProps extends SelectHTMLAttributes<HTMLSelectElemen
   children?: ReactNode;
 }
 
-/** Native select in the same ghost face, for the header band (e.g. language). */
+/** Native select in the same frosted face, for the header band (e.g. language). */
 declare function HeaderSelect(props: HeaderSelectProps): ReactElement;
 
 export { HeaderButton, HeaderSelect };

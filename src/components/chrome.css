@@ -90,20 +90,21 @@
 }
 
 /* ── Header controls (HeaderButton / HeaderSelect) ───────────────────────────
-   Ghost face on the header band: the hover is a white wash and the press a
-   slight darkening — colour changes over an inline face, so `!important`, as
+   Frosted face on the header band: the hover brightens the wash and the press
+   darkens it and sinks it — changes over an inline face, so `!important`, as
    with logout. The `.terras-btn` lift stays, so the row moves as one. */
 .terras-header-btn:not(:disabled):hover,
 .terras-header-select:not(:disabled):hover {
-  background: var(--terras-header-btn-hover-bg, rgba(255, 255, 255, 0.15)) !important;
+  background: var(--terras-header-btn-hover-bg, linear-gradient(rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.2))) !important;
   filter: none;
 }
 .terras-header-btn:not(:disabled):active {
   background: var(--terras-header-btn-active-bg, rgba(0, 0, 0, 0.15)) !important;
   filter: none;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.2) !important;
 }
-/* A ghost control has no face, so its focus ring sits straight on the band: it
-   must be white. Two classes on purpose — erp paints `.ui-style-classic
+/* A header control's face is a see-through wash, so its focus ring sits on the
+   band colour: it must be white. Two classes on purpose — erp paints `.ui-style-classic
    button:focus-visible` black with !important at (0,2,1), which would leave a
    1px black dotted ring on sapphire. (0,3,0) out-ranks it. */
 .terras-btn.terras-win-close:focus-visible,

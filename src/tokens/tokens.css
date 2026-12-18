@@ -287,13 +287,14 @@
   --terras-boot-track-border: #7f9db9;
 
   /* ── Header controls (HeaderButton / HeaderSelect) ────────────────────────────
-     Ghost controls that belong to the app header band rather than the page: no
-     face of their own, a faint white edge, a white wash on hover and a slight
-     darkening when pressed. White/black alphas so they sit on any band colour,
+     Controls that belong to the app header band rather than the page: a
+     frosted face (a white wash fading down) inside a dark edge, brighter on
+     hover, a slight darkening when pressed. A bare outline read as a hole in
+     the band, not a button. White/black alphas so they sit on any band colour,
      which is why they live here and not in a theme block. */
-  --terras-header-btn-bg: transparent;
-  --terras-header-btn-border: rgba(255, 255, 255, 0.35);
-  --terras-header-btn-hover-bg: rgba(255, 255, 255, 0.15);
+  --terras-header-btn-bg: linear-gradient(rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.1));
+  --terras-header-btn-border: rgba(0, 0, 0, 0.35);
+  --terras-header-btn-hover-bg: linear-gradient(rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.2));
   --terras-header-btn-active-bg: rgba(0, 0, 0, 0.15);
 }
 
