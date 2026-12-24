@@ -20,6 +20,7 @@
 const React = require('react');
 const S = require('./styles');
 const scale = require('../scale');
+const MobileList = require('./MobileList');
 
 const h = React.createElement;
 const times = function (n, fn) {
@@ -40,6 +41,30 @@ function SkeletonBar(props) {
             borderRadius: 2,
         },
     });
+}
+
+/**
+ * Stand-in for one figure or word inside text: exactly a line tall, so a tile or
+ * toolbar count doesn't change height when the real one lands.
+ */
+function SkeletonValue(props) {
+    return h('span', { style: { display: 'inline-flex', alignItems: 'center', height: '1lh', verticalAlign: 'top' } },
+        h(SkeletonBar, { width: props.width === undefined ? 32 : props.width, height: props.height }));
+}
+
+// Off screen but read out. An app's own `sr-only` can't be assumed.
+const VISUALLY_HIDDEN = {
+    position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, border: 0,
+    overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap',
+};
+
+/**
+ * The word for a screen reader: every skeleton is aria-hidden, so without this a
+ * loading page is silent. One per loading region. `TableSkeletonRows` and
+ * `MobileListSkeleton` carry their own; put it beside any of the others.
+ */
+function LoadingLabel(props) {
+    return h('span', { role: 'status', style: VISUALLY_HIDDEN }, props.children === undefined ? 'Loading...' : props.children);
 }
 
 // Deterministic width cycle, not Math.random(), so the skeleton doesn't
@@ -187,6 +212,55 @@ function useTableSkeletonMetrics(key, bodyRef, hasRows) {
     return { rowHeight: hState[0], cols: cState[0], fillHeight: fState[0] };
 }
 
+/**
+ * `TableSkeleton` that wires itself: put it in a <tbody> while the rows load and
+ * it counts the columns, fills the scroll box and, from the second load on, uses
+ * the height the table's real rows turned out to have. No ref, no key: the table
+ * is known by its header text.
+ *
+ * `rows` fixes the count instead, for a table in a box sized by its content (a
+ * dialog's), which filling would only keep growing. The columns are read after
+ * mount, so server HTML has no rows unless `cols` is passed.
+ */
+function TableSkeletonRows(props) {
+    const ref = React.useRef(null);
+    const m = useTableSkeletonMetrics('', ref, false);
+    const height = React.useState(undefined);
+    const setHeight = height[1];
+
+    React.useEffect(function () {
+        const body = ref.current.parentElement;
+        const head = body.parentElement && body.parentElement.querySelector('thead');
+        if (!head) return undefined;
+        const key = 'head:' + head.textContent;
+        setHeight(rowHeightCache.get(key));
+        // Runs once this has been swapped for the real rows. A one-cell row is an
+        // empty state or a heading, not a row's height; a table that has gone
+        // altogether measures 0.
+        return function () {
+            const row = Array.from(body.children).find(function (tr) {
+                return !tr.hasAttribute('aria-hidden') && tr.children.length > 1;
+            });
+            const measured = row ? Math.round(scale.layoutRectOf(row).height) : 0;
+            if (measured > 0) rowHeightCache.set(key, measured);
+        };
+    }, []);
+
+    const cols = m.cols === undefined ? props.cols : m.cols;
+    return h(React.Fragment, null,
+        // The way into the table, and the label's home. Out of the zebra count.
+        h('tr', { ref: ref, className: 'terras-row-nostripe', style: VISUALLY_HIDDEN },
+            h('td', null, h(LoadingLabel, null, props.label))),
+        cols === undefined ? null : h(TableSkeleton, {
+            cols: cols,
+            rows: props.rows === undefined ? SKEL_PAGE_ROWS : props.rows,
+            fillHeight: props.rows === undefined ? m.fillHeight : undefined,
+            rowHeight: height[0],
+            tdStyle: props.tdStyle,
+            stripe: props.stripe,
+        }));
+}
+
 /** Placeholder rows for a non-table list pane (a rail of cards or links). */
 function ListSkeleton(props) {
     const padding = props.padding || '6px 8px';
@@ -195,6 +269,13 @@ function ListSkeleton(props) {
             h(SkeletonBar, { width: skelWidth(r, 0) }),
             h(SkeletonBar, { width: skelWidth(r, 1), height: 7 }));
     }));
+}
+
+/** A phone's `MobileList` card, loading. */
+function MobileListSkeleton(props) {
+    return h(React.Fragment, null,
+        h(LoadingLabel, null, props.label),
+        h(MobileList, { style: props.style }, h(ListSkeleton, { rows: props.rows === undefined ? 8 : props.rows, padding: '12px' })));
 }
 
 const captionBand = {
@@ -310,6 +391,10 @@ function Loading(props) {
 
 module.exports = {
     SkeletonBar: SkeletonBar,
+    SkeletonValue: SkeletonValue,
+    LoadingLabel: LoadingLabel,
+    TableSkeletonRows: TableSkeletonRows,
+    MobileListSkeleton: MobileListSkeleton,
     TableSkeleton: TableSkeleton,
     useTableSkeletonMetrics: useTableSkeletonMetrics,
     ListSkeleton: ListSkeleton,

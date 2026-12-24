@@ -17,6 +17,7 @@
     "./css": "./src/tokens/tokens.css",
     "./chrome": "./src/components/chrome.css",
     "./scale.css": "./src/tokens/scale.css",
+    "./boot.css": "./src/components/boot.css",
     "./scale": { "types": "./src/scale.d.ts", "default": "./src/scale.js" },
     "./scanner": { "types": "./src/scanner.d.ts", "default": "./src/scanner.js" },
     "./tokens.json": "./src/tokens/tokens.json",

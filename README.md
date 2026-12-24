@@ -23,7 +23,7 @@ Plain `React.createElement` (no JSX) so no build step is required to consume the
 | `components/FormSection` | Field group under a solid header bar — the accent under classic, matching the sidebar's section bands. `tone` (a status family) swaps it for a flat box with a tinted header, for a section nested in a list row, dialog or dashboard |
 | `components/Table` | Ruled classic table (`.EmptyRow` for the empty state — with an optional `icon` slot, `stickyCols` to freeze leading columns, `dense` / `striped` for erp's list-view density and zebra rows, `resizable` + `useColumnWidths` / `ResizableTable` for draggable column borders, `.SortableTh` + `useSortable` / `useServerSort` for sortable headers, `useRowSelection` + `.SelectAllCell` / `.RowCheckboxCell` for bulk-select, `.ExpanderCell` + `.ExpandedRowPanel` + `rowStateBg` for rows that open a detail panel) |
 | `components/ColumnsButton` | Excel-style hide/show columns for a `<table data-cols="id">` — a toolbar dropdown of checkboxes plus a right-click Hide / Show on the header row, a bar marking where columns are hidden. Controlled (`hidden` + `onHiddenChange`); saving the choice stays in the app |
-| `components/Skeleton` | Loading stand-ins that carry the shape of what's coming — `TableSkeleton` rows (+ `useTableSkeletonMetrics`), `ListSkeleton`, `PanelSkeleton`, `CardGridSkeleton`, `TableBlockSkeleton`, and the `Loading` marquee for a wait with no shape |
+| `components/Skeleton` | Loading stand-ins that carry the shape of what's coming — `TableSkeletonRows` (rows that measure their own table; `TableSkeleton` + `useTableSkeletonMetrics` are its parts), `ListSkeleton`, `MobileListSkeleton` (a phone's card), `SkeletonValue` (one figure in a tile or toolbar), `PanelSkeleton`, `CardGridSkeleton`, `TableBlockSkeleton`, `LoadingLabel` (the word for a screen reader), and the `Loading` marquee for a wait with no shape |
 | `components/MasterDetail` | erp's Settings list/detail panel — one `FormSection` frame that fills its parent, a list strip down the left (`MasterDetailGroup` caps headings, `MasterDetailItem` rows: hover tint, solid blue when `selected`, Enter/Space to pick) and the selected item's detail beside it, each half scrolling on its own. `DetailSection` (caps caption + body) and `Callout` (one-line tinted notice + action) build the detail pane. Selection and remembering it stay in the app |
 | `components/Permissions` | Role/user permission chrome from erp's Access Control — `PermissionPicker` (the editable grid: sections of resource rows, one intent-tinted chip per action; granting an action grants what it `requires` — default `viewRequires`, every action needs its row's `view` — and a required grant stays locked on; `locked` = inherited from the role), plus the `PermissionChip` / `PermissionSectionTable` / `PermissionCountPill` it is built from for a read-only breakdown, and `actionIntent`. The catalogue, fetch and save stay in the app; `value` is whatever key the app selects by (id or code) |
 | `components/DetailGrid` | Read-only record fields as a `<dl>` — `.Detail` cells, stacked across `columns` or `inline` (label left, value right); empty values hold their place with a muted — |
@@ -167,14 +167,29 @@ const sel = useRowSelection(rows, r => r.id, { selectable: r => r.status !== 'LO
 <tr><Table.RowCheckboxCell checked={sel.isSelected(row)} onChange={() => sel.toggle(row)} label={row.code} />…</tr>
 ```
 
-Load a table with `TableSkeleton` rows, not a "Loading..." row: the bars sit in
-the table's own columns and ruling, so nothing jumps when the data lands. Feed it
-from `useTableSkeletonMetrics`, which counts the columns off the live `<thead>`
-(a hand-counted `cols` goes stale the day someone adds one), remembers the real
-row height once it has seen a row, and fills the scroll box's free height. Show
-the skeleton while the first fetch is in flight and `Table.EmptyRow` once it has
-resolved empty. The bars stay invisible for 250ms (chrome.css), so a fast
-response never flashes grey:
+Load a table with `TableSkeletonRows`, not a "Loading..." row: the bars sit in
+the table's own columns and ruling, so nothing jumps when the data lands. It
+counts the columns off the live `<thead>`, fills the scroll box's free height and
+remembers the real row height for the next load. Show it while the first fetch is
+in flight and `Table.EmptyRow` once that has resolved empty. The bars stay
+invisible for 250ms (chrome.css), so a fast response never flashes grey:
+
+```jsx
+<tbody>
+  {loading ? <TableSkeletonRows />
+    : rows.length === 0 ? <Table.EmptyRow colSpan={8}>No orders</Table.EmptyRow>
+    : rows.map(…)}
+</tbody>
+```
+
+Give it `rows` in a dialog, whose box is sized by its content and would only keep
+growing if filled. A figure outside the table takes `SkeletonValue`, never a 0:
+`{loading ? <SkeletonValue width={48} /> : total}`. Every skeleton is
+`aria-hidden`; `TableSkeletonRows` and `MobileListSkeleton` announce themselves,
+the others want one `LoadingLabel` per loading region.
+
+`TableSkeleton` with `useTableSkeletonMetrics` is the same thing by hand, for a
+view that keeps the measurements itself or renders the rows on the server:
 
 ```jsx
 const bodyRef = useRef(null)
@@ -632,6 +647,42 @@ where the provider sits: if that's outside the theme class, give the provider
 puts a glyph per tone in the title bar.
 
 **Both stylesheets are required.** `terras-ui/css` is the custom properties; `terras-ui/chrome` carries the rules an inline style object cannot express (`:hover` / `:focus` / `::placeholder`, scrollbars, and the table `th`/`td` descendant selectors). Without the second one, buttons lose their press motion and tables render unruled. A third, `terras-ui/scale.css`, is optional — see **Interface scale** below.
+
+### Cold-start frame
+
+An app whose first HTML is static (crm, sku) paints its shell from `index.html`
+before the bundle runs, then removes it once the session is known. The styles are
+`terras-ui/boot.css`, linked after `chrome` (and `scale.css`); the markup is the
+app's, since only it knows its nav and its pages:
+
+```html
+<div id="boot" class="terras-boot" role="status" aria-label="Loading Terras CRM">
+  <div class="terras-shell">
+    <div class="terras-shell-rail"><div class="terras-boot-nav">
+      <div class="terras-boot-band"><img src="…/terras-mark.svg" alt="" /></div>
+      <div class="terras-boot-action"><span class="terras-skel"></span></div>
+      <!-- .terras-boot-row.terras-boot-home, then per section a
+           .terras-boot-section and its .terras-boot-row, each row holding a
+           .terras-skel.terras-boot-icon and a .terras-skel -->
+      <div class="terras-boot-user"><span class="terras-skel"></span></div>
+    </div></div>
+    <div class="terras-shell-main">
+      <div class="terras-boot-band terras-boot-header"></div>
+      <div class="terras-boot-page"><div class="terras-boot-list">
+        <!-- .terras-boot-toolbar, then .terras-boot-tr rows of <div> cells -->
+      </div></div>
+      <div class="terras-boot-tabs"></div> <!-- the phone's tab bar -->
+    </div>
+  </div>
+</div>
+```
+
+`data-boot="login"` on `<html>`, set by an inline script when there is no session,
+shows LoginScreen's navy instead; `data-boot-rail` starts the rail collapsed.
+`--terras-boot-header-bg`, `--terras-boot-row-h` and `--terras-boot-home-h` on
+`.terras-boot` match the app's own band and nav rows. A page that isn't a list
+draws its own shape inside `.terras-boot-page`. erp renders its frame on the
+server in React and doesn't need this.
 
 ### Phone screens
 
