@@ -312,6 +312,10 @@
 .terras-touch select.terras-field { height: 44px !important; font-size: 16px !important; border-radius: 8px !important; }
 .terras-touch textarea.terras-field { font-size: 16px !important; padding: 10px 12px !important; border-radius: 8px !important; }
 .terras-touch input.terras-field { padding: 0 12px !important; }
+/* The pair is too wide for a phone at this size: stack it, boxes lined up. */
+.terras-touch .terras-date-range { display: inline-grid !important; gap: 8px !important; }
+.terras-touch .terras-date-range > label { justify-content: space-between; }
+.terras-touch .terras-date-range .terras-field { width: 156px !important; }
 .terras-touch .terras-search > .terras-field { padding: 0 36px 0 12px !important; }
 .terras-touch .terras-search > span + .terras-field { padding-left: 36px !important; }
 .terras-touch .terras-search > span { left: 12px !important; font-size: 16px !important; }

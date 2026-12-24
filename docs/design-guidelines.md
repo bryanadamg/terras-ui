@@ -111,6 +111,7 @@ than a bare number.
 | A document or item code | `CodeChip` | `Chip` |
 | An icon button in a table row | `ActionButton` | A `Button` at `sm` |
 | A section inside a list row, dialog or dashboard | `FormSection` with `tone` | Solid section bars stacked under the page's own |
+| A From/To date filter | `DateRange` | Two date inputs spaced by hand |
 | A long list of options (100 or more) | `Combobox` | `Select`, `<datalist>` |
 
 **Row backgrounds have three meanings and must not be swapped:** `expanded`
