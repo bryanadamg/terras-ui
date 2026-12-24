@@ -1,9 +1,42 @@
-import type { ReactElement, CSSProperties, RefObject } from 'react';
+import type { ReactElement, ReactNode, CSSProperties, RefObject } from 'react';
 
 export interface SkeletonBarProps {
   width?: number | string;
   /** px, default 9. */
   height?: number;
+}
+
+export interface SkeletonValueProps {
+  /** Default 32. */
+  width?: number | string;
+  /** Bar height in px, default 9. The box around it is always one line tall. */
+  height?: number;
+}
+
+export interface LoadingLabelProps {
+  /** Default "Loading...". */
+  children?: ReactNode;
+}
+
+export interface TableSkeletonRowsProps {
+  /** Fixed row count, for a table whose box is sized by its content. Omit to fill the scroll box. */
+  rows?: number;
+  /** Column count for the server's HTML only; the live `<thead>` wins once mounted. */
+  cols?: number;
+  tdStyle?: CSSProperties;
+  /** As on `TableSkeleton`. */
+  stripe?: string;
+  /** What a screen reader hears. Default "Loading...". */
+  label?: ReactNode;
+}
+
+export interface MobileListSkeletonProps {
+  /** Default 8. */
+  rows?: number;
+  /** On the card, as `MobileList`'s own. */
+  style?: CSSProperties;
+  /** What a screen reader hears. Default "Loading...". */
+  label?: ReactNode;
 }
 
 export interface TableSkeletonProps {
@@ -77,6 +110,10 @@ export interface LoadingProps {
 export declare const SKEL_PAGE_ROWS: number;
 
 export declare function SkeletonBar(props: SkeletonBarProps): ReactElement;
+export declare function SkeletonValue(props: SkeletonValueProps): ReactElement;
+export declare function LoadingLabel(props: LoadingLabelProps): ReactElement;
+export declare function TableSkeletonRows(props: TableSkeletonRowsProps): ReactElement;
+export declare function MobileListSkeleton(props: MobileListSkeletonProps): ReactElement;
 export declare function TableSkeleton(props: TableSkeletonProps): ReactElement;
 export declare function useTableSkeletonMetrics(
   key: string,

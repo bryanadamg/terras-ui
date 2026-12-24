@@ -1,0 +1,123 @@
+/* ── Cold-start frame (opt-in: `terras-ui/boot.css`) ─────────────────────────
+   The app's shell, empty, painted straight from index.html before the bundle
+   runs. For apps whose first HTML is static (crm, sku); a server-rendered app
+   (erp) draws its frame in React instead. Plain CSS over chrome.css's
+   `.terras-shell*` and `.terras-skel`; link it after those two.
+
+   The markup stays in the app, as only the app knows its nav and pages. README,
+   "Cold-start frame", has the skeleton of it. Three things the app may set on
+   `.terras-boot`, each to whatever its real shell measures:
+     --terras-boot-header-bg   the desktop band's ground
+     --terras-boot-row-h       a nested nav row
+     --terras-boot-home-h      a top-level nav row
+   and on <html>, from an inline script before first paint:
+     data-boot="login"   no session, so LoginScreen comes next: its navy, no frame
+     data-boot-rail      the rail starts collapsed */
+.terras-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+.terras-boot, .terras-boot * { box-sizing: border-box; }
+html[data-boot='login'] .terras-boot { background: var(--terras-login-bg, linear-gradient(135deg, #0d1f5c 0%, #1a3fa8 40%, #0a246a 100%)); }
+html[data-boot='login'] .terras-boot > * { display: none; }
+.terras-boot .terras-skel { display: block; height: 9px; border-radius: 2px; }
+
+/* The rail */
+.terras-boot-nav {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--terras-sidebar-bg, #f6f8fc);
+}
+.terras-boot-band {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: var(--terras-app-header-h, 30px);
+  padding: 0 10px;
+  background: var(--terras-title-flat, #1f4fd1);
+  border-bottom: 1px solid var(--terras-title-blue-border, #10276b);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.terras-boot-band img { width: 20px; height: 20px; border-radius: 3px; }
+.terras-boot-action { padding: 8px 8px 4px; }
+.terras-boot .terras-boot-action .terras-skel { height: 31px; border-radius: 3px; }
+.terras-boot-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--terras-boot-row-h, 25px);
+  padding: 0 8px 0 25px;
+  background: var(--terras-sidebar-sub-bg, #eef2f9);
+  border-bottom: 1px solid var(--terras-sidebar-item-border, #e3e8f1);
+}
+.terras-boot-home { height: var(--terras-boot-home-h, 27.7px); padding-left: 17px; background: none; }
+.terras-boot .terras-boot-icon { width: 13px; height: 13px; flex-shrink: 0; }
+.terras-boot-section {
+  height: 25.5px;
+  background: var(--terras-sidebar-section-bg, #1f4fd1);
+  border: solid;
+  border-width: 1px 0;
+  border-color: var(--terras-sidebar-section-border-top, #5f80d6) transparent var(--terras-sidebar-section-border-bottom, #10276b);
+}
+.terras-boot-user {
+  margin-top: auto;
+  padding: 6px 8px;
+  background: var(--terras-sidebar-footer-bg, #eceff6);
+  border-top: 1px solid var(--terras-sidebar-footer-border, #d3dae8);
+}
+.terras-boot .terras-boot-user .terras-skel { height: 46px; border-radius: 3px; }
+
+/* The page card: the band, then a list */
+.terras-boot-header { background: var(--terras-boot-header-bg, var(--terras-title-flat, #1f4fd1)); }
+.terras-boot-page { flex: 1; min-height: 0; padding: var(--terras-content-pad, 10px); }
+.terras-boot-list {
+  height: 100%;
+  overflow: hidden;
+  background: var(--terras-toolbar-bg, #fbfaf7);
+  border: 1px solid var(--terras-win-border-dark, #808080);
+  border-radius: var(--terras-radius, 8px);
+}
+.terras-boot-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--terras-win-border-soft, #c0bdb5);
+}
+.terras-boot .terras-boot-toolbar .terras-skel { height: 20px; }
+.terras-boot-tr {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  border-bottom: 1px solid var(--terras-table-line, #ece8df);
+}
+.terras-boot-tr > div { flex: 1; padding: 0 6px; }
+.terras-boot-tabs { display: none; }
+
+/* The unpinned rail: icons only. */
+html[data-boot-rail] .terras-boot .terras-shell-rail { --terras-shell-rail-w: var(--terras-sidebar-width-collapsed, 44px); }
+html[data-boot-rail] .terras-boot-row { padding: 0; justify-content: center; }
+html[data-boot-rail] .terras-boot-row > :not(.terras-boot-icon) { display: none; }
+
+/* A phone has MobileShell instead: the title band, the cool ground, the tabs. */
+@media (max-width: 767px) {
+  .terras-boot .terras-shell { padding: 0; }
+  .terras-boot .terras-shell-rail { display: none; }
+  .terras-boot .terras-shell-main { border: 0; border-radius: 0; background: var(--terras-mobile-ground, #f2f5fb); }
+  .terras-boot .terras-boot-header { height: 70px; background: var(--terras-title-flat, #1f4fd1); border: 0; box-shadow: none; }
+  .terras-boot-tabs {
+    display: block;
+    flex-shrink: 0;
+      height: 57px;
+    background: var(--terras-sidebar-bg, #f6f8fc);
+    border-top: 1px solid var(--terras-sidebar-footer-border, #d3dae8);
+  }
+}
+@media print {
+  .terras-boot { display: none; }
+}
