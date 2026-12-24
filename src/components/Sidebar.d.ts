@@ -87,6 +87,17 @@ export interface IdentityCardProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
  *  hover glimmer. Other props go to the <button>. */
 declare function IdentityCard(props: IdentityCardProps): ReactElement;
 
+export interface AvatarFrameProps {
+  /** Outer box in px. Default 30 (IdentityCard's); a profile page uses 52 around a 44px face. */
+  size?: number;
+  style?: CSSProperties;
+  /** The face — a slot. */
+  children?: ReactNode;
+}
+
+/** The white photo well IdentityCard sets its avatar in, for a profile page. */
+declare function AvatarFrame(props: AvatarFrameProps): ReactElement;
+
 export interface SidebarActionProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** The label, set in caps; a string also becomes the title on the rail. */
   children?: ReactNode;
@@ -103,8 +114,8 @@ declare function SidebarAction(props: SidebarActionProps): ReactElement;
 
 declare function Sidebar(props: SidebarProps): ReactElement;
 declare namespace Sidebar {
-  export { IdentityCard, SidebarAction };
+  export { IdentityCard, AvatarFrame, SidebarAction };
 }
 
-export { Sidebar, IdentityCard, SidebarAction };
+export { Sidebar, IdentityCard, AvatarFrame, SidebarAction };
 export default Sidebar;
