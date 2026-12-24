@@ -14,12 +14,14 @@
 
 const React = require('react');
 const S = require('./styles');
+const FAMILIES = require('./Chip').FAMILIES;
 
 // Classic declares its own cool edge; other themes keep the warm win-border-soft.
 const EDGE = S.cssVar('form-section-border', S.cssVar('win-border-soft', '#c0bdb5'));
 
 /**
  * @param {{ title: React.ReactNode, icon?: React.ReactNode, right?: React.ReactNode,
+ *           tone?: 'gray'|'amber'|'blue'|'green'|'red',
  *           style?: object, bodyStyle?: object, children: React.ReactNode }} props
  *
  * `icon` is a node, not an icon-font class name — the package carries no icon
@@ -28,14 +30,28 @@ const EDGE = S.cssVar('form-section-border', S.cssVar('win-border-soft', '#c0bdb
  * here instead of every call site rebuilding it inside `title` (erp needed a
  * separate `SectionTitle` component for exactly that, because its FormSection
  * took only a bare title).
+ *
+ * `tone` is erp's TintCard: a flat box with a tinted header in a status family's
+ * colours, for sections nested in a list row, a dialog or a dashboard, where
+ * solid bars stacked under the page's own chrome read too heavy. The colours are
+ * painted here rather than by re-pointing `--terras-form-section-*` on the box
+ * (what erp and sku did), because those would also reach a plain FormSection
+ * nested inside and leave its white title on a pale header.
  */
 function FormSection(props) {
+    const tone = FAMILIES.indexOf(props.tone) === -1 ? null : props.tone;
+    // The family's own border is a full-strength line; at 40% it edges a card.
+    const edge = tone
+        ? 'color-mix(in srgb, ' + S.cssVar('chip-' + tone + '-border') + ' 40%, ' + S.cssVar('win-well', '#ffffff') + ')'
+        : EDGE;
     return React.createElement(
         'div',
         {
             style: Object.assign({
-                border: '1px solid ' + EDGE,
-                boxShadow: 'inset 1px 1px 0 ' + S.cssVar('win-border-light', '#ffffff') + ', 1px 1px 0 ' + EDGE,
+                border: '1px solid ' + edge,
+                // The inset highlight shows as a white frame inside a tinted
+                // header's corners, so a toned box is flat.
+                boxShadow: tone ? 'none' : 'inset 1px 1px 0 ' + S.cssVar('win-border-light', '#ffffff') + ', 1px 1px 0 ' + edge,
                 borderRadius: S.cssVar('radius-section', '6px'),
                 // Must clip, or the square header bar pokes out of the corners.
                 overflow: 'hidden',
@@ -48,8 +64,8 @@ function FormSection(props) {
                 // A plain block, as in erp: a bare `title` (text, or erp's own
                 // icon-plus-text fragments) lays out inline exactly as it does there.
                 style: {
-                    background: S.cssVar('form-section-blue', '#3a6fc4'),
-                    color: S.cssVar('on-solid', '#ffffff'),
+                    background: tone ? S.cssVar('chip-' + tone + '-bg') : S.cssVar('form-section-blue', '#3a6fc4'),
+                    color: tone ? S.cssVar('chip-' + tone + '-text') : S.cssVar('on-solid', '#ffffff'),
                     fontFamily: S.font,
                     fontSize: S.fs.sm,
                     fontWeight: 'bold',

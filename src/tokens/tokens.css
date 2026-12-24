@@ -1,8 +1,8 @@
 /**
  * Terras design tokens — CSS custom properties.
- * Apply `.ui-style-classic` on the root element for the classic (XP) theme — this is
- * the primary brand identity shared across Terras apps.
- * Apply `.ui-style-blueprint` instead for the alternate drafting-blue theme.
+ * Apply `.ui-style-classic` on the root element: it holds the one Terras look
+ * (the class name is historical, not a theme choice).
+ * `.ui-style-blueprint` is deprecated and goes in 2.0.0; don't use it.
  * Source values mirrored from terras-erp/frontend/app/globals.css + xpTheme.tsx.
  */
 
@@ -287,13 +287,14 @@
   --terras-boot-track-border: #7f9db9;
 
   /* ── Header controls (HeaderButton / HeaderSelect) ────────────────────────────
-     Ghost controls that belong to the app header band rather than the page: no
-     face of their own, a faint white edge, a white wash on hover and a slight
-     darkening when pressed. White/black alphas so they sit on any band colour,
+     Controls that belong to the app header band rather than the page: a
+     frosted face (a white wash fading down) inside a dark edge, brighter on
+     hover, a slight darkening when pressed. A bare outline read as a hole in
+     the band, not a button. White/black alphas so they sit on any band colour,
      which is why they live here and not in a theme block. */
-  --terras-header-btn-bg: transparent;
-  --terras-header-btn-border: rgba(255, 255, 255, 0.35);
-  --terras-header-btn-hover-bg: rgba(255, 255, 255, 0.15);
+  --terras-header-btn-bg: linear-gradient(rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.1));
+  --terras-header-btn-border: rgba(0, 0, 0, 0.35);
+  --terras-header-btn-hover-bg: linear-gradient(rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.2));
   --terras-header-btn-active-bg: rgba(0, 0, 0, 0.15);
 }
 
@@ -713,7 +714,8 @@
   --terras-feedback-remove-border: #800000;
 }
 
-/* Blueprint — alternate drafting-blue theme (not the main brand). */
+/* DEPRECATED: leftover drafting-blue theme, no app uses it. Removed in 2.0.0
+   together with tokens.json's blueprint* keys. Don't use or extend it. */
 .ui-style-blueprint {
   --terras-primary: #1f5b8a;
   --terras-primary-light: #2f6ea3;

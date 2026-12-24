@@ -39,7 +39,11 @@ const CHEVRON = h('svg', {
 function MobileHeader(props) {
     return h('header', {
         style: Object.assign({
-            position: 'relative',
+            // Sticky for iOS 26, not for scrolling: it tints the strip behind the
+            // status bar from a fixed/sticky element at the top edge, else from
+            // the light body, which fades a white bar over this band.
+            position: 'sticky',
+            top: 0,
             isolation: 'isolate',
             flexShrink: 0,
             background: S.cssVar('title-blue', S.cssVar('accent', '#1f4fd1')),

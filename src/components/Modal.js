@@ -76,10 +76,33 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 const FLOAT_TOP = 'calc(' + S.cssVar('app-header-h', '30px') + ' + 16px)';
 
 // ── Escape stack ────────────────────────────────────────────────────────────
-// Escape closes only the TOPMOST dialog. Nested layers 1-3 each push a closer
+// Escape closes only the TOPMOST dialog. Nested layers 1-3 each push an entry
 // on mount and pop it on unmount, so closing the child doesn't also close the
 // parent that opened it.
+//
+// Topmost is what the user SEES in front, not what mounted last: an app can
+// raise a modeless window by its z-index when it is clicked, and Escape then
+// closed the newer one hidden behind it, half-filled form and all.
 const escStack = [];
+
+// A blocking dialog's z-index is on its backdrop, a modeless one's on the panel
+// (its wrapper has no box). NaN when neither resolves to a number.
+function stackZ(panel) {
+    const z = parseInt(window.getComputedStyle(panel.parentNode).zIndex, 10);
+    return isNaN(z) ? parseInt(window.getComputedStyle(panel).zIndex, 10) : z;
+}
+
+// The last mounted, unless an earlier one is strictly above it. One rendered
+// inside another always sits on top of it, whatever the two z-indexes say.
+function topEntry() {
+    let top = escStack[escStack.length - 1];
+    for (let i = escStack.length - 2; i >= 0; i--) {
+        const el = escStack[i].panelRef.current;
+        const topEl = top.panelRef.current;
+        if (el && topEl && !el.contains(topEl) && stackZ(el) > stackZ(topEl)) top = escStack[i];
+    }
+    return top;
+}
 let escListenerAttached = false;
 
 function ensureEscListener() {
@@ -88,7 +111,7 @@ function ensureEscListener() {
     window.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && escStack.length > 0) {
             e.stopPropagation();
-            escStack[escStack.length - 1]();
+            topEntry().close();
         }
     });
 }
@@ -157,10 +180,13 @@ function Modal(props) {
     // rather than let it close the window underneath it.
     React.useEffect(function () {
         ensureEscListener();
-        const close = function () { if (onCloseRef.current) onCloseRef.current(); };
-        escStack.push(close);
+        const entry = {
+            panelRef: panelRef,
+            close: function () { if (onCloseRef.current) onCloseRef.current(); },
+        };
+        escStack.push(entry);
         return function () {
-            const i = escStack.indexOf(close);
+            const i = escStack.indexOf(entry);
             if (i !== -1) escStack.splice(i, 1);
         };
     }, []);

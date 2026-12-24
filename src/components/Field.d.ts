@@ -41,6 +41,24 @@ export declare function Label(props: LabelProps): ReactElement;
 /** The ref is the <input>. */
 export declare const SearchField: ForwardRefExoticComponent<SearchFieldProps & RefAttributes<HTMLInputElement>>;
 
+export interface DateRangeProps {
+  /** 'YYYY-MM-DD', or '' for an open end. */
+  from: string;
+  to: string;
+  /** Both ends, whichever one changed. */
+  onChange: (from: string, to: string) => void;
+  /** Default "From". */
+  fromLabel?: ReactNode;
+  /** Default "To". */
+  toLabel?: ReactNode;
+  /** Names the pair, for a screen with more than one range. */
+  ariaLabel?: string;
+  style?: CSSProperties;
+}
+
+/** A toolbar's From/To day boxes. */
+export declare function DateRange(props: DateRangeProps): ReactElement;
+
 export interface FieldLabelProps {
   children: ReactNode;
   htmlFor?: string;

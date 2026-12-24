@@ -649,6 +649,30 @@ const ellipsis = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'no
 const CARD_EDGE = S.cssVar('sidebar-card-edge', '#7b86a8');
 
 /**
+ * The white well an avatar sits in, so the face reads as an ID photo rather than
+ * a sprite dropped on the page. IdentityCard's, exported for the profile page,
+ * where crm and sku each drew it again at 52px. `size` is the outer box; the
+ * avatar inside is ~6-8px smaller.
+ */
+function AvatarFrame(props) {
+    const size = props.size === undefined ? 30 : props.size;
+    return React.createElement('span', {
+        style: Object.assign({
+            width: size,
+            height: size,
+            flexShrink: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: S.cssVar('sidebar-card-well', '#ffffff'),
+            border: '1px solid ' + CARD_EDGE,
+            borderRadius: 4,
+            boxShadow: 'inset 1px 1px 0 ' + S.cssVar('sidebar-card-well-inset', '#e8edf8'),
+        }, props.style),
+    }, props.children);
+}
+
+/**
  * The account card for the `footer` slot — erp's ID card (Sidebar.tsx), which
  * crm and sku each carried a copy of: a light top-lit face, a coloured spine,
  * the avatar in a white photo well, name over a role tag, and a trailing icon
@@ -726,22 +750,7 @@ function IdentityCard(props) {
                     transition: 'padding ' + GLIDE,
                 },
             },
-            // Photo frame: a white well, so the face reads as an ID photo
-            // rather than a sprite dropped on the rail.
-            props.avatar ? React.createElement('span', {
-                style: {
-                    width: 30,
-                    height: 30,
-                    flexShrink: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: S.cssVar('sidebar-card-well', '#ffffff'),
-                    border: '1px solid ' + CARD_EDGE,
-                    borderRadius: 4,
-                    boxShadow: 'inset 1px 1px 0 ' + S.cssVar('sidebar-card-well-inset', '#e8edf8'),
-                },
-            }, props.avatar) : null,
+            props.avatar ? React.createElement(AvatarFrame, null, props.avatar) : null,
             React.createElement(
                 'span',
                 {
@@ -852,9 +861,11 @@ function SidebarAction(props) {
 }
 
 Sidebar.IdentityCard = IdentityCard;
+Sidebar.AvatarFrame = AvatarFrame;
 Sidebar.SidebarAction = SidebarAction;
 
 module.exports = Sidebar;
 module.exports.Sidebar = Sidebar;
 module.exports.IdentityCard = IdentityCard;
+module.exports.AvatarFrame = AvatarFrame;
 module.exports.SidebarAction = SidebarAction;

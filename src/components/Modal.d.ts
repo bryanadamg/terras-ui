@@ -7,7 +7,8 @@ export interface ModalProps extends Omit<FormHTMLAttributes<HTMLFormElement>, 't
   /** Second line inside the title bar — the record a dialog is acting on. */
   subtitle?: ReactNode;
   tone?: ShellTone;
-  /** Also wired to the title-bar close button, the backdrop and Escape. */
+  /** Also wired to the title-bar close button, the backdrop and Escape (which
+   *  closes only the dialog in front, by z-index and then by mount order). */
   onClose?: () => void;
   /** Default true; turn off for a form with unsaved input. Inert when `modeless` (there is no backdrop). */
   closeOnBackdrop?: boolean;

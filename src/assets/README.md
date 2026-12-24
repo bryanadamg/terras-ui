@@ -11,8 +11,8 @@ these are copies, same hand-sync rule as the tokens.
 | `icon-512.png` | PWA manifest |
 | `icon-512-maskable.png` | PWA maskable (Android adaptive) |
 
-The mark's gradient is `#0058e6 → #08a5ff` — the same ramp as
-`--terras-title-blue`. It is a fixed two-colour logo, not a `currentColor`
+The mark's gradient is `#0058e6 → #08a5ff`, the old XP title ramp. It is
+not the accent and does not follow it. It is a fixed two-colour logo, not a `currentColor`
 glyph: don't recolour it per theme, and don't add a monochrome variant without
 a real need for one.
 

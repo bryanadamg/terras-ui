@@ -148,6 +148,43 @@ const SearchField = React.forwardRef(function SearchField(props, ref) {
 });
 
 /**
+ * A toolbar's From/To day boxes. Mirrors erp's DateRangeFilter, which most of its
+ * report toolbars still wrote out by hand at two different widths.
+ *
+ * Values are the native date input's: 'YYYY-MM-DD', or '' for an open end. Both
+ * come back on every change, so one handler sets the pair. What the days mean
+ * (timezone, inclusive end) is the app's. The words are props for translation.
+ */
+function DateRange(props) {
+    const box = (label, value, onChange) => React.createElement(
+        'label',
+        { style: { display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' } },
+        label,
+        React.createElement(Input, {
+            type: 'date',
+            value: value,
+            onChange: (e) => onChange(e.target.value),
+            style: { width: 122 },
+        }),
+    );
+    return React.createElement(
+        'span',
+        {
+            role: 'group',
+            'aria-label': props.ariaLabel,
+            // Hook for chrome.css's `.terras-touch` width.
+            className: 'terras-date-range',
+            style: Object.assign({
+                display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: 4,
+                fontFamily: S.font, fontSize: S.fs.base, color: S.cssVar('win-text', '#000000'),
+            }, props.style),
+        },
+        box(props.fromLabel === undefined ? 'From' : props.fromLabel, props.from, (v) => props.onChange(v, props.to)),
+        box(props.toLabel === undefined ? 'To' : props.toLabel, props.to, (v) => props.onChange(props.from, v)),
+    );
+}
+
+/**
  * Form field label: bold, with an optional right-hand adornment and a muted
  * italic `hint` line under it. Mirrors erp xpTheme.tsx FieldLabel. Distinct from
  * `Label`, which is the plain toolbar/inline label.
@@ -212,6 +249,7 @@ module.exports = {
     Textarea: Textarea,
     Label: Label,
     SearchField: SearchField,
+    DateRange: DateRange,
     FieldLabel: FieldLabel,
     FormError: FormError,
 };
