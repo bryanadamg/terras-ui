@@ -110,6 +110,7 @@ than a bare number.
 | A pressed or unpressed control | `ToggleChip`, `FilterChipBar` | `Chip`, toggle chips spaced by hand |
 | A document or item code | `CodeChip` | `Chip` |
 | An icon button in a table row | `ActionButton` | A `Button` at `sm` |
+| A section inside a list row, dialog or dashboard | `FormSection` with `tone` | Solid section bars stacked under the page's own |
 | A long list of options (100 or more) | `Combobox` | `Select`, `<datalist>` |
 
 **Row backgrounds have three meanings and must not be swapped:** `expanded`
