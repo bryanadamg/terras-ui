@@ -292,6 +292,29 @@ function useIsMobile() {
     return React.useSyncExternalStore(subscribe, snapshot, serverSnapshot);
 }
 
+const depth = (path) => String(path).split(/[?#]/)[0].split('/').filter(Boolean).length;
+
+/**
+ * The `pageTransition` for a route: `push` when the new path is deeper than the
+ * last (/deals → /deals/7), `pop` when it is shallower, `rise` at the same depth.
+ * Give it the same value as `pageKey`, already collapsed if several routes share
+ * one screen. Routing stays in the app; this only compares strings.
+ *
+ * The answer is kept in state, not worked out against a ref: it has to stay put
+ * until the next path, or a re-render (a menu opening, a query landing) swaps
+ * the animation class and the screen plays a second entrance.
+ */
+function usePageTransition(path) {
+    const state = React.useState({ path: path, transition: 'rise' });
+    const shown = state[0];
+    if (shown.path === path) return shown.transition;
+    const d = depth(path) - depth(shown.path);
+    const transition = d > 0 ? 'push' : d < 0 ? 'pop' : 'rise';
+    state[1]({ path: path, transition: transition });
+    return transition;
+}
+
 module.exports = MobileShell;
 module.exports.MobileShell = MobileShell;
 module.exports.useIsMobile = useIsMobile;
+module.exports.usePageTransition = usePageTransition;

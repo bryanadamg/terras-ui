@@ -51,5 +51,9 @@ declare function MobileShell(props: MobileShellProps): ReactElement;
 /** True at phone width, `(max-width: 767px)`. False on the server. */
 declare function useIsMobile(): boolean;
 
-export { MobileShell, useIsMobile };
+/** `pageTransition` for a route path: deeper is `push`, shallower `pop`, same depth `rise`.
+ *  Pass the same value as `pageKey`; holds until the path changes. */
+declare function usePageTransition(path: string): 'rise' | 'push' | 'pop';
+
+export { MobileShell, useIsMobile, usePageTransition };
 export default MobileShell;
